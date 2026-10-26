@@ -148,7 +148,7 @@
   "margin.hint": "زيادة يضيفها المشغّل على تكلفة البيانات. الافتراضي 21٪.",
   "mint.label": "تفضيل Cashu mint",
   "mint.defaultOption": "8333.space (افتراضي)",
-  "mint.hint": "أي Cashu mint يفضّله الراوتر لمدفوعات ecash. أُزيل Minibits مؤقتًا (خلل في تدوير مفاتيح DLEQ).",
+  "mint.hint": "أي Cashu mint يفضّله الراوتر لمدفوعات ecash.",
   "forceflash.label": "إعادة فلاش الثابت (يمسح إعدادات الراوتر؛ يرقّي إلى إصدار OpenWrt المثبَّت)",
   "forceflash.hintBefore": "يُتخطّى عادةً عندما يعمل الراوتر على OpenWrt بالفعل. فعّله لتشغيل",
   "forceflash.hintAfter": "على الإصدار المثبَّت (مثلًا 24.10 → 25.12)، ثم تابع النشر على النظام النظيف.",
