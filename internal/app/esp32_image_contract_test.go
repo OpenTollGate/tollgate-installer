@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -114,5 +115,50 @@ func TestESP32WriteDoesNotPassTheAlreadyDetectedChip(t *testing.T) {
 	if strings.Contains(joined, "--chip") {
 		t.Errorf("write-flash now passes --chip. That may be the fix for the "+
 			"mismatch hazard — re-check TestESP32ChipGuardAcceptsAMismatchedVariant. argv: %s", joined)
+	}
+}
+
+// A board running its firmware is not in download mode, and esptool cannot
+// reach the bootloader. This is the most common way a flash fails in the field,
+// and it is measured rather than imagined: the transcript below is esptool
+// v5.7.0 against a real ESP32 on /dev/ttyACM0 that had already booted.
+//
+// The error has to say something an operator can act on. "No serial data
+// received" alone sends people to look at cables, when the fix is usually to
+// hold BOOT or let esptool reset the board.
+func TestESP32RefusesToFlashAConnectedButBootedBoard(t *testing.T) {
+	img := writeTempBin(t, []byte("firmware-bytes"))
+	// Verbatim esptool v5.7.0 output, exit non-zero.
+	v5NoBootloader := "esptool v5.7.0\n" +
+		"Serial port /dev/ttyACM0:\n" +
+		"Connecting......................................\n" +
+		"\n" +
+		"ERROR: A fatal error occurred: Failed to connect to Espressif device: No serial data received.\n"
+
+	fake := &fakeEsptool{answer: map[string]struct {
+		out string
+		err error
+	}{
+		"chip-id": {v5NoBootloader, errors.New("exit status 2")},
+	}}
+	es := esptoolCmd{Prefix: []string{"esptool"}, Dashed: true}
+	var out strings.Builder
+	_, err := flashESP32(esp32FlashRequest{Port: "/dev/ttyACM0", ImagePath: img, Offset: "0x0"},
+		es, fake.run, &out)
+	if err == nil {
+		t.Fatal("a board that never answered must not be written to")
+	}
+	msg := err.Error()
+	for _, want := range []string{"cannot talk to the chip", "/dev/ttyACM0", "download mode"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("refusal does not mention %q; a bare esptool error leaves the "+
+				"operator guessing. Message:\n%s", want, msg)
+		}
+	}
+	if got := fake.sub("write-flash"); got != nil {
+		t.Errorf("write-flash ran against an unresponsive board: %v", got)
+	}
+	if got := fake.sub("verify-flash"); got != nil {
+		t.Errorf("verify-flash ran against an unresponsive board: %v", got)
 	}
 }
