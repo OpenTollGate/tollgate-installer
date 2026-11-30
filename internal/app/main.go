@@ -2068,6 +2068,18 @@ func allRadiosUp(statusJSON string) bool {
 }
 
 func Main() {
+	// Device subcommands (flash-esp32, setup-bitaxe) are one-shot terminal
+	// operations against a device the LAN scan can never find — an ESP32 on a
+	// serial cable, a Bitaxe on a pool. They are dispatched before flag.Parse so
+	// their flags are not consumed by the server's FlagSet, and they return
+	// instead of listening.
+	if handled, err := runDeviceCommand(os.Args[1:], os.Stdout, os.Stderr); handled {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "tollgate-installer: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
 	flag.Parse()
 	token := strings.TrimSpace(*operatorToken)
 	if token == "" {
