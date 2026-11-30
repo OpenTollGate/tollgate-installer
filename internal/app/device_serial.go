@@ -23,6 +23,7 @@ package app
 
 import (
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -393,6 +394,43 @@ func (r esp32FlashRequest) validate() error {
 	return nil
 }
 
+// The chip an ESP32 image was built for is recorded inside the image: every
+// ESP-IDF application and bootloader image starts with the magic byte 0xE9 and
+// carries the chip id at offset 12, little-endian. Reading it is what lets a
+// merged factory image be checked against the connected board, instead of
+// trusting a filename or asking the operator.
+//
+// Measured against tollgate-esp32's `make merge-bin` output (1456688 bytes):
+// header 0xe9 at offset 0, chip id 0x0009 at offset 12, which is esp32s3.
+const (
+	espImageMagic   = 0xE9
+	espChipIDOffset = 12
+)
+
+// espImageChipName maps the chip id in an image header to the family name
+// esptool prints in its connect banner, so the two can be compared as strings.
+var espImageChipName = map[uint16]string{
+	0x0000: "ESP32",
+	0x0002: "ESP32-S2",
+	0x0005: "ESP32-C3",
+	0x0009: "ESP32-S3",
+	0x000C: "ESP32-C2",
+	0x000D: "ESP32-C6",
+	0x0010: "ESP32-H2",
+}
+
+// espImageChip reports the chip family an image was built for. A non-image (a
+// data blob, a truncated download) returns ok=false rather than guessing:
+// callers must treat that as "unknown", never as "matches".
+func espImageChip(data []byte) (name string, ok bool) {
+	if len(data) < espChipIDOffset+2 || data[0] != espImageMagic {
+		return "", false
+	}
+	id := binary.LittleEndian.Uint16(data[espChipIDOffset : espChipIDOffset+2])
+	name, known := espImageChipName[id]
+	return name, known
+}
+
 // flashESP32 runs the whole sequence against one port: read the chip identity,
 // refuse anything that is not an ESP32, write the image, then verify it back.
 //
@@ -459,6 +497,29 @@ func flashESP32(req esp32FlashRequest, es esptoolCmd, run commandRunner, out io.
 			req.Port, chip)
 	}
 	fmt.Fprintf(out, "Chip on %s: %s (ESP32 variant confirmed)\n", req.Port, chip)
+
+	// 1b. Confirm the IMAGE matches this chip. isESP32Chip only answers "is
+	//     this an ESP32", which is a different question from "is this the ESP32
+	//     this image was built for": tollgate-esp32's merge target bakes
+	//     --chip esp32s3 into the image, and an ESP32-C3 passes the variant
+	//     check while being unable to boot it. The image carries its own chip
+	//     id, so the two can be compared rather than assumed.
+	if imageChip, known := espImageChip(data); known {
+		if !strings.EqualFold(imageChip, chip) {
+			return esp32FlashResult{Chip: chip, Port: req.Port, SHA256: imageSum}, fmt.Errorf(
+				"the image %s was built for %s but the board on %s is %s — refusing to write it.\n"+
+					"Nothing was written. An image built for another chip does not boot, and there is no "+
+					"recovery short of a serial re-flash with the right one.\n"+
+					"Use the image built for %s, or connect a %s board.",
+				req.ImagePath, imageChip, req.Port, chip, chip, imageChip)
+		}
+		fmt.Fprintf(out, "Image target: %s (matches the board)\n", imageChip)
+	} else {
+		// Unknown is not a match. Say so and continue only because an operator
+		// may legitimately flash a bare application image whose header this
+		// parser does not model; the chip guard above still ran.
+		fmt.Fprintf(out, "Image target: not recorded in the file header — chip match not verified\n")
+	}
 
 	// 2. Write.
 	fmt.Fprintf(out, "Writing %s at %s...\n", req.ImagePath, offset)
