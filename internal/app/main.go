@@ -1561,6 +1561,12 @@ type deployRequest struct {
 	// cache should be adopted by this deploy, so the assets pre-downloaded
 	// when the router was selected are reused instead of fetched again.
 	PrestageJobID string `json:"prestageJobId"`
+	// FIPSRole asks the deploy to install the fips mesh node on the router after
+	// tollgate-wrt is in place. OFF by default: a mesh daemon is a new running
+	// process on a customer-facing box, and a role that enables itself is a
+	// surprise. Refused by name on an architecture fips publishes no package for,
+	// rather than installing nothing and reporting success.
+	FIPSRole bool `json:"fipsRole"`
 }
 
 // Advanced-field defaults. The wizard pre-fills the sliders with these; the
