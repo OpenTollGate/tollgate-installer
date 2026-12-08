@@ -224,5 +224,6 @@
   "cobrador.intro": "すべての料金所には Cobrador があります。",
   "cobrador.infoLabel": "__コブラドール__とは何ですか?",
   "cobrador.infoBody": "Cobrador アイランドは、TollGate オペレーターが出会い、ピアリングし、SATs をスタックする場所です。あなたはこの門のCobradorです。",
-  "cobrador.success": "お帰りなさい、__コブラドール__。"
+  "cobrador.success": "お帰りなさい、__コブラドール__。",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

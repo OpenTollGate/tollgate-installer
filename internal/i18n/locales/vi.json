@@ -224,5 +224,6 @@
   "cobrador.intro": "Mỗi Cổng thu phí đều có Cobrador.",
   "cobrador.infoLabel": "Cobrador là gì?",
   "cobrador.infoBody": "Cobrador Đảo là nơi các nhà khai thác TollGate gặp nhau, ngang hàng và xếp chồng SATs. Bạn là Cobrador của cánh cổng này.",
-  "cobrador.success": "Chào mừng về nhà, Cobrador."
+  "cobrador.success": "Chào mừng về nhà, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

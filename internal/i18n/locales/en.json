@@ -225,5 +225,6 @@
   "cobrador.intro": "Every TollGate has a Cobrador.",
   "cobrador.infoLabel": "What is a Cobrador?",
   "cobrador.infoBody": "Cobrador Island is where TollGate operators meet, peer, and stack SATs. You’re the Cobrador of this gate.",
-  "cobrador.success": "Welcome home, Cobrador."
+  "cobrador.success": "Welcome home, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

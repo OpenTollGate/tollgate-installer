@@ -168,6 +168,20 @@ func TestCleanSlateConfirmationMustMatchDetectedBoard(t *testing.T) {
 	}
 }
 
+func TestCleanSlatePasswordCommandQuotesThePassword(t *testing.T) {
+	cmd := cleanSlatePasswordCommand("p'w x")
+	if !strings.Contains(cmd, "passwd root") {
+		t.Fatalf("password command does not invoke passwd root: %q", cmd)
+	}
+	if !strings.Contains(cmd, `'p'\''w x'`) {
+		t.Fatalf("password is not safely single-quoted: %q", cmd)
+	}
+	simple := cleanSlatePasswordCommand("newpass123")
+	if !strings.Contains(simple, "'newpass123' 'newpass123'") {
+		t.Fatalf("password is not passed twice to passwd: %q", simple)
+	}
+}
+
 func TestCleanSlateHashMismatchAbortsBeforePush(t *testing.T) {
 	pushed := false
 	_, err := verifyCleanSlateImage([]byte("image"), "deadbeef", func([]byte) { pushed = true })
@@ -235,6 +249,52 @@ func TestCleanSlateFlashVerdictUsesSharedSysupgradePredicate(t *testing.T) {
 	}
 	if len(naive) > 0 {
 		t.Errorf("clean_slate.go still treats a bare %v substring as a flash failure", naive)
+	}
+}
+
+// A clean-slate `sysupgrade -n` regenerates the router's host key. The
+// post-flash wait must run inside the operator-confirmed re-image window, or
+// the new key is refused as CHANGED and the job falsely times out even though
+// the router is reachable. This is the same window the deploy flash path opens.
+func TestCleanSlateOpensReimageWindowBeforeWaiting(t *testing.T) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "clean_slate.go", nil, 0)
+	if err != nil {
+		t.Fatalf("parse clean_slate.go: %v", err)
+	}
+	markLine, waitLine := 0, 0
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		name := ""
+		switch fn := call.Fun.(type) {
+		case *ast.Ident:
+			name = fn.Name
+		case *ast.SelectorExpr:
+			name = fn.Sel.Name
+		}
+		switch name {
+		case "markRouterReimaged":
+			if markLine == 0 {
+				markLine = fset.Position(call.Pos()).Line
+			}
+		case "waitForRouterAfterFlash":
+			if waitLine == 0 {
+				waitLine = fset.Position(call.Pos()).Line
+			}
+		}
+		return true
+	})
+	if markLine == 0 {
+		t.Fatal("runCleanSlate never opens a re-image host-key window")
+	}
+	if waitLine == 0 {
+		t.Fatal("runCleanSlate never waits for the router after flash")
+	}
+	if markLine > waitLine {
+		t.Fatalf("markRouterReimaged (line %d) must run before waitForRouterAfterFlash (line %d)", markLine, waitLine)
 	}
 }
 

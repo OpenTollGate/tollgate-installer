@@ -224,5 +224,6 @@
   "cobrador.intro": "Ogni casello ha un Cobrador.",
   "cobrador.infoLabel": "Cos'è un Cobrador?",
   "cobrador.infoBody": "L'isola Cobrador è il luogo in cui gli operatori TollGate si incontrano, eseguono peering e impilano SATs. Tu sei il Cobrador di questo cancello.",
-  "cobrador.success": "Bentornato a casa, Cobrador."
+  "cobrador.success": "Bentornato a casa, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

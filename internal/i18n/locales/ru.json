@@ -224,5 +224,6 @@
   "cobrador.intro": "Каждый шлюз TollGate имеет Cobrador.",
   "cobrador.infoLabel": "Что такое __КОБРАДОР__?",
   "cobrador.infoBody": "Остров Cobrador — это место, где операторы TollGate встречаются, обмениваются информацией и объединяют SATs. Ты __КОБРАДОР__ этих ворот.",
-  "cobrador.success": "Добро пожаловать домой, __КОБРАДОР__."
+  "cobrador.success": "Добро пожаловать домой, __КОБРАДОР__.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

@@ -224,5 +224,6 @@
   "cobrador.intro": "كل بوابة تحصيل رسوم لديها Cobrador.",
   "cobrador.infoLabel": "ما هو __كوبرادور__؟",
   "cobrador.infoBody": "جزيرة Cobrador هي المكان الذي يلتقي فيه مشغلو TollGate ويتبادلون المعلومات ويجمعون SATs. أنت __كوبرادور__ لهذه البوابة.",
-  "cobrador.success": "مرحبًا بك في بيتك، __كوبرادور__."
+  "cobrador.success": "مرحبًا بك في بيتك، __كوبرادور__.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }
