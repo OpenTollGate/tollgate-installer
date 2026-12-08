@@ -294,5 +294,4 @@ func newCleanSlateJob(ip string) *Job {
 func cleanSlatePasswordCommand(password string) string {
 	quoted := shellQuoteSingle(password)
 	return fmt.Sprintf("printf '%%s\\n%%s\\n' %s %s | passwd root", quoted, quoted)
->>>>>>> 93e100d (feat(clean-slate): set the new root password after flashing)
 }

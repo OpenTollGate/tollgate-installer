@@ -26,20 +26,20 @@ func validNewRootPassword(pw string) bool {
 
 func handleSetRootPassword(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "POST only")
+		writeError(w, r, http.StatusMethodNotAllowed, "POST only")
 		return
 	}
 	var req rootPasswordRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid JSON")
+		writeError(w, r, http.StatusBadRequest, "invalid JSON")
 		return
 	}
 	if strings.TrimSpace(req.IP) == "" {
-		writeError(w, http.StatusBadRequest, "ip is required")
+		writeError(w, r, http.StatusBadRequest, "IP required")
 		return
 	}
 	if !validNewRootPassword(req.NewPassword) {
-		writeError(w, http.StatusBadRequest, "new_password must be 8-63 characters with no newlines or NUL")
+		writeError(w, r, http.StatusBadRequest, "new_password must be 8-63 characters with no newlines or NUL")
 		return
 	}
 
@@ -50,7 +50,7 @@ func handleSetRootPassword(w http.ResponseWriter, r *http.Request) {
 		client = sshConnect(req.IP, "")
 	}
 	if client == nil {
-		writeRouterDialFailure(w, req.IP, "", "cannot connect to router via SSH")
+		writeRouterDialFailure(w, r, req.IP, "", "cannot connect to router via SSH")
 		return
 	}
 	defer client.Close()
@@ -58,7 +58,7 @@ func handleSetRootPassword(w http.ResponseWriter, r *http.Request) {
 	// Never log or echo the secret. The output only proves passwd accepted it.
 	out := sshRun(client, cleanSlatePasswordCommand(req.NewPassword))
 	if !strings.Contains(out, "password for root changed") {
-		writeError(w, http.StatusBadGateway, "root password was not set: "+truncate(out, 160))
+		writeError(w, r, http.StatusBadGateway, "root password was not set: "+truncate(out, 160))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

@@ -224,5 +224,6 @@
   "cobrador.intro": "Her TollGate'in bir Cobrador'u vardır.",
   "cobrador.infoLabel": "__KOBRADOR__ nedir?",
   "cobrador.infoBody": "Cobrador Adası, TollGate operatörlerinin buluştuğu, eşleştiği ve SATs'yi yığınladığı yerdir. Siz bu kapının __KOBRADOR__'susunuz.",
-  "cobrador.success": "Evine hoş geldin, Cobrador."
+  "cobrador.success": "Evine hoş geldin, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

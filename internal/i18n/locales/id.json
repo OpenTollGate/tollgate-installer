@@ -224,5 +224,6 @@
   "cobrador.intro": "Setiap Gerbang Tol mempunyai Cobrador.",
   "cobrador.infoLabel": "Apa itu Cobrador?",
   "cobrador.infoBody": "Pulau Cobrador adalah tempat operator TollGate bertemu, melakukan peer, dan menumpuk SATs. Anda adalah Cobrador gerbang ini.",
-  "cobrador.success": "Selamat datang di rumah, Cobrador."
+  "cobrador.success": "Selamat datang di rumah, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

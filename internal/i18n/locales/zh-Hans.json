@@ -224,5 +224,6 @@
   "cobrador.intro": "每个收费站都有一个 Cobrador。",
   "cobrador.infoLabel": "什么是 Cobrador？",
   "cobrador.infoBody": "Cobrador 岛是 TollGate 操作员会面、对等和堆叠 SATs 的地方。你是这扇门的Cobrador。",
-  "cobrador.success": "欢迎回家，Cobrador。"
+  "cobrador.success": "欢迎回家，Cobrador。",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

@@ -224,5 +224,6 @@
   "cobrador.intro": "Jedes TollGate hat einen Cobrador.",
   "cobrador.infoLabel": "Was ist ein Cobrador?",
   "cobrador.infoBody": "Auf der Insel Cobrador treffen sich TollGate-Betreiber, treffen sich miteinander und stapeln SATs. Du bist der Cobrador dieses Tores.",
-  "cobrador.success": "Willkommen zu Hause, Cobrador."
+  "cobrador.success": "Willkommen zu Hause, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

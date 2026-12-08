@@ -224,5 +224,6 @@
   "cobrador.intro": "Todo TollGate possui um Cobrador.",
   "cobrador.infoLabel": "O que é um Cobrador?",
   "cobrador.infoBody": "A Ilha Cobrador é onde os operadores TollGate se encontram, peer e empilham SATs. Você é o Cobrador deste portão.",
-  "cobrador.success": "Bem-vindo ao lar, Cobrador."
+  "cobrador.success": "Bem-vindo ao lar, Cobrador.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }
