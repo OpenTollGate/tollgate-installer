@@ -1538,6 +1538,14 @@ type deployRequest struct {
 	DevSplit            *int   `json:"devSplit"` // advanced: % to dev fund (0-50); nil => defaultDevSplit
 	Margin              *int   `json:"margin"`   // advanced: operator markup % (0-100); nil => defaultMargin
 	Mint                string `json:"mint"`     // advanced: preferred Cashu mint URL
+	// AcceptedMints replaces the router's accepted_mints list when non-empty.
+	// An explicit list is the node schema UI's authority: a removed mint stays
+	// removed. Empty keeps the compiled defaults.
+	AcceptedMints []mintCfg `json:"accepted_mints,omitempty"`
+	// PricePerStep and StepSizeMS are the node schema payload. Nil keeps the
+	// compiled defaults.
+	PricePerStep *int `json:"price_per_step,omitempty"`
+	StepSizeMS   *int `json:"step_size_ms,omitempty"`
 	// TestMints is OPT-IN: when false/absent (the default for real customer
 	// deployments) the wizard configures ONLY the 7 production mints. When
 	// true it additionally appends the 2 testnut test mints, which fake

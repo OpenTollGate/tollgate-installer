@@ -529,13 +529,57 @@ func configJqFilter() string {
 // configJqCmd builds the full router-side command that rewrites
 // /etc/tollgate/config.json. Host-computed values ($m/$of/$df/$dm) cross as
 // jq --argjson; the operator mint crosses as a single-quoted jq --arg.
-func configJqCmd(margin int, ownerFactor, devFactor, mint string, includeTestnut bool) string {
-	return "jq --argjson m " + strconv.Itoa(margin) + " " +
+// configJqReplaceFilter replaces accepted_mints with the payload list.
+//
+// The merge filter above is right for an operator adding a preferred mint to
+// the shipped set. It is wrong when the node's schema UI is the authority: a
+// removed mint must stay removed, which is why an explicit accepted_mints
+// payload selects this filter instead.
+func configJqReplaceFilter() string {
+	return ".margin=$m | " +
+		"(.profit_share[] | select(.identity == \"owner\") | .factor) = $of | " +
+		"(.profit_share[] | select(.identity == \"developer\") | .factor) = $df | " +
+		".accepted_mints = $dm"
+}
+
+// configJqCmd builds the full router-side command that rewrites
+// /etc/tollgate/config.json. Host-computed values cross as jq --argjson; the
+// single operator mint crosses as a single-quoted jq --arg.
+//
+// accepted, when non-empty, REPLACES the mint list (add/remove authority).
+// stepSizeMS and pricePerStep are the node schema payload; nil/zero keeps the
+// compiled defaults.
+func configJqCmd(
+	margin int,
+	ownerFactor, devFactor, mint string,
+	includeTestnut bool,
+	accepted []mintCfg,
+	stepSizeMS int,
+	pricePerStep *int,
+) string {
+	dm := defaultMintsJSON(includeTestnut)
+	filter := configJqFilter()
+	if len(accepted) > 0 {
+		if b, err := json.Marshal(accepted); err == nil {
+			dm = string(b)
+		}
+		filter = configJqReplaceFilter()
+	}
+	filter += " | .metric=\"milliseconds\" | .step_size=$ss"
+	if pricePerStep != nil {
+		filter += " | .accepted_mints |= map(.price_per_step=$pp)"
+	}
+	cmd := "jq --argjson m " + strconv.Itoa(margin) + " " +
 		"--argjson of " + ownerFactor + " " +
 		"--argjson df " + devFactor + " " +
-		"--argjson dm '" + defaultMintsJSON(includeTestnut) + "' " +
-		"--arg mu " + shellQuoteSingle(mint) + " " +
-		"'" + configJqFilter() + "' " +
+		"--argjson ss " + strconv.Itoa(stepSizeMS) + " " +
+		"--argjson dm " + shellQuoteSingle(dm) + " " +
+		"--arg mu " + shellQuoteSingle(mint) + " "
+	if pricePerStep != nil {
+		cmd += "--argjson pp " + strconv.Itoa(*pricePerStep) + " "
+	}
+	return cmd +
+		"'" + filter + "' " +
 		"/etc/tollgate/config.json > /tmp/cfg.tmp 2>&1 && " +
 		"mv /tmp/cfg.tmp /etc/tollgate/config.json && echo 'config updated' || echo 'no config'"
 }
@@ -1934,7 +1978,15 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	margin = clamp(margin, 0, 100)
 	ownerFactor := strconv.FormatFloat(1.0-float64(devSplit)/100.0, 'f', 4, 64)
 	devFactor := strconv.FormatFloat(float64(devSplit)/100.0, 'f', 4, 64)
-	cfgCmd := configJqCmd(margin, ownerFactor, devFactor, req.Mint, req.TestMints)
+	stepSizeMS := 60_000
+	if req.StepSizeMS != nil && *req.StepSizeMS >= 60_000 {
+		stepSizeMS = *req.StepSizeMS
+	}
+	pricePerStep := req.PricePerStep
+	if pricePerStep != nil && *pricePerStep < 1 {
+		pricePerStep = nil
+	}
+	cfgCmd := configJqCmd(margin, ownerFactor, devFactor, req.Mint, req.TestMints, req.AcceptedMints, stepSizeMS, pricePerStep)
 	cfgOut := sshRun(client, cfgCmd)
 
 	if strings.Contains(lnOut, "identities updated") {
