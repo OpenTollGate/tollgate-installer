@@ -1843,6 +1843,57 @@ func runDeployment(job *Job, req deployRequest) {
 	// fixes built in — no binary replacement needed.
 	time.Sleep(500 * time.Millisecond)
 
+	// Optional FIPS role. OFF unless the request asked for it: installing a mesh
+	// daemon on a customer-facing router is not a default, and a role that fires
+	// because it happened to be compiled in is a surprise with a running process
+	// attached.
+	//
+	// The step reuses step 6's own status row rather than adding a new one, because
+	// the wizard's step list is a fixed contract the UI renders — a fifth number
+	// would shift every later step. A failed FIPS install therefore fails step 6,
+	// which is truthful: on a deploy that asked for FIPS, the install did not
+	// finish.
+	if req.FIPSRole {
+		asset := fipsAssetNameOrPlaceholder(routerArch, pkgMgr, feedReleaseTag)
+		fipsPath := "/tmp/" + asset
+		// Refuse before staging: no point downloading a package the gate will not
+		// install. On a refused architecture this names the arch, which is the
+		// message an operator can act on.
+		if _, err := fipsRoleFor(routerArch, pkgMgr, fipsPinVersion); err != nil {
+			jobFailAfterRestore(job, client, staCommitted, 6,
+				"fips role: not installable on this router",
+				err.Error())
+			return
+		}
+		staged, err := stageFIPSArtifact(job, client, fipsPath, fipsArtifactURL(asset))
+		if err != nil {
+			jobFailAfterRestore(job, client, staCommitted, 6,
+				"fips role: could not stage the package",
+				"the FIPS role was requested but the package could not be staged on the router: "+err.Error())
+			return
+		}
+		cmd, err := fipsInstallCommand(routerArch, pkgMgr, fipsPinVersion, staged, fipsExpectedSHA256(routerArch, pkgMgr))
+		if err != nil {
+			// The gate here can only fail on the PIN (the arch was already checked
+			// above, before staging). That is a build defect in this repo, not an
+			// operator error, so it gets its own token rather than reusing the
+			// architecture refusal — two sites with one string would hide which
+			// check actually fired.
+			jobFailAfterRestore(job, client, staCommitted, 6,
+				"fips role: no pinned checksum",
+				"fips role: the install gate refused after staging because there is no pinned sha256 for "+routerArch+"/"+pkgMgr+" — this is a defect in the installer, not in the router: "+err.Error())
+			return
+		}
+		out := sshRun(client, cmd)
+		if err := fipsInstallOutcome(out); err != nil {
+			jobFailAfterRestore(job, client, staCommitted, 6,
+				"fips role: install failed",
+				err.Error()+" — the router still serves, it just has no mesh node")
+			return
+		}
+		job.addLog("fips role: mesh package installed and verified on " + routerArch)
+	}
+
 	// Step 7: Brand as TollGate — hostname, SSIDs, DNS, nodogsplash config.
 	//
 	// ONE device code names all three identifiers (hostname, captive SSID,

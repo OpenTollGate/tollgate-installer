@@ -13,7 +13,17 @@
 # catalogue key. Regenerate with:
 #   UPDATE_GOSTRINGS=1 go test ./internal/app/ -run TestGoStepDetails
 #
-# One string per line, no quoting, no trailing spaces.
+# fips role step details (deploy.go step 6, optional role). Each carries a
+# runtime value — the architecture name, or the package manager's own refusal —
+# so translating the fixed prefix while the payload stays English would read
+# worse than leaving them whole. They are status tokens, not prose: the
+# operator-facing sentences for the same failures are passed separately as the
+# jobFailAfterRestore detail and are catalogued.
+fips role: could not stage the package
+fips role: install failed
+fips role: no pinned checksum
+fips role: not installable on this router
+
 
 API healthy on :2121
 Image push failed
