@@ -695,6 +695,17 @@ func TestLivePackageDigestRejectsCorruptedBytes(t *testing.T) {
 			feedReleaseTag, assetNameFromURL(assetURL), sha256SumsAssetName)
 	}
 	if !independent {
+		// Two different problems, two different people to blame. "The release
+		// publishes only same-origin data" is a policy failure in the feed and
+		// must fail. "I could not ask the API" is this environment (anonymous
+		// quota, no token, network) and must NOT be reported as the feed's
+		// fault — that is exactly how the merge result of #167 reddened against
+		// a release that is fine. Skip with a loud reason instead, so a green
+		// suite never hides a verification gap and a rate limit never looks
+		// like a broken release.
+		if strings.Contains(source, "cross-check NOT RUN") {
+			t.Skipf("independent cross-check could not be performed in THIS environment (not a feed defect): %s", source)
+		}
 		t.Fatalf("the digest for the pinned feed release came from %q and is NOT an independent anchor — a green verdict must not rest on same-origin data alone (cold review finding 2; cross-check policy card t_a8d79292)", source)
 	}
 

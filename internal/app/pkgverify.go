@@ -341,9 +341,32 @@ func firstDigestToken(body []byte) string {
 // returns its published sha256 digest. GitHub computes `digest` server-side,
 // so it is published independently of the bytes we downloaded.
 func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
+	d, ok, _ := githubReleaseAssetDigestStatus(assetURL, assetName)
+	return d, ok
+}
+
+// githubReleaseAssetDigestStatus is githubReleaseAssetDigest plus the reason the
+// answer is missing, so a caller can distinguish the two cases that look
+// identical from a bare (\"\", false):
+//
+//	queried   false — the API was never asked (not a GitHub release URL) or the
+//	                  request could not be made. Nothing is known about the
+//	                  release's digest.
+//	queried   true  — the API answered, and this asset publishes no digest (or
+//	                  the release carries no such asset). This is a fact about
+//	                  the release, not a gap in our knowledge.
+//
+// The distinction matters because the failure that reddened #167's merge result
+// was an HTTP 403 rate-limit: the feed manifest was reachable and carried a
+// digest, the cross-check could not run, and the resulting verdict was
+// indistinguishable from "this release has no independent anchor". Measured
+// 2026-12-12 on the live v0.6.0 release: with the API reachable the digest is
+// independent=true; rate-limited it is independent=false with an empty Source,
+// and TestLivePackageDigestRejectsCorruptedBytes then blames the feed.
+func githubReleaseAssetDigestStatus(assetURL, assetName string) (digest string, queried bool, answered bool) {
 	owner, repo, tag, name, ok := releaseAssetRef(assetURL)
 	if !ok {
-		return "", false
+		return "", false, false
 	}
 	if assetName == "" {
 		assetName = name
@@ -362,8 +385,11 @@ func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
 	}
 	apiURL := githubAPIBase + "/repos/" + owner + "/" + repo + "/releases/tags/" + url.PathEscape(tag)
 	body, status, err := httpGetBytesForDigest(apiURL, headers)
+	// The request was attempted; whether it produced a usable answer is the
+	// second return.
+	queried = true
 	if err != nil || status != http.StatusOK {
-		return "", false
+		return "", queried, false
 	}
 	var rel struct {
 		Assets []struct {
@@ -372,17 +398,24 @@ func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
 		} `json:"assets"`
 	}
 	if err := json.Unmarshal(body, &rel); err != nil {
-		return "", false
+		return "", queried, false
 	}
 	for _, a := range rel.Assets {
 		if a.Name == assetName {
 			if d := normalizeDigest(a.Digest); d != "" {
-				return d, true
+				return d, queried, true
 			}
-			return "", false
+			// The API answered: this asset exists and publishes no digest.
+			// That is a FACT about the release (a policy failure worth failing
+			// on), not a gap in our knowledge — so answered is true. Returning
+			// false here would let a same-origin-only release be skipped as an
+			// environment problem instead of failing the anchor test, which is
+			// the very defect this function was split out to remove.
+			return "", queried, true
 		}
 	}
-	return "", false
+	// The API answered and the release carries no such asset.
+	return "", queried, true
 }
 
 // digestCrosscheckEnabled reports whether the manifest↔API digest cross-check
@@ -487,8 +520,29 @@ func publishedDigestForAsset(assetURL string, getenv func(string) string) publis
 	// policy, and a separate flag would create a state (manifest present,
 	// cross-check on, API answer ignored) that has no defined verdict.
 	apiDigest, apiOK := "", false
+	// apiUnreachable distinguishes "the API was asked and refused/could not be
+	// reached" from "the API answered and publishes no digest". Only the second
+	// is a fact about the release; the first is a gap in verification that must
+	// not be reported as a policy violation.
+	apiUnreachable := false
 	if manifestDigest == "" || digestCrosscheckEnabled(getenv) {
-		apiDigest, apiOK = githubReleaseAssetDigest(assetURL, name)
+		// Three values, three names: assigning (digest, queried, answered) into
+		// (digest, ok, queried) — which is what a careless version of this line
+		// did — makes apiOK true whenever the request was merely ATTEMPTED, so
+		// a 403 reads as "the API answered with no digest". That is exactly the
+		// conflation this change exists to remove, so the names are spelled out
+		// rather than positional.
+		var queried, answered bool
+		apiDigest, queried, answered = githubReleaseAssetDigestStatus(assetURL, name)
+		// apiOK keeps its original meaning — "there IS a digest to compare" —
+		// and is NOT the same question as "the API answered". A release whose
+		// asset exists with an empty digest field has answered and has no
+		// digest; treating that as ok would hand the API-only branch an empty
+		// digest and mark it Independent (caught by
+		// TestPublishedDigestSourcePrecedence/"API asset with an empty digest
+		// field yields nothing", which existed before this change).
+		apiOK = answered && apiDigest != ""
+		apiUnreachable = queried && !answered
 	}
 	// The manifest is preferred as the compared-against digest: it is the
 	// artifact a signer signs, so disagreements are reported in its terms.
@@ -512,6 +566,20 @@ func publishedDigestForAsset(assetURL string, getenv func(string) string) publis
 		}
 		// No API answer (or cross-check disabled): manifest alone is
 		// same-origin — never a pass (cold review finding 2).
+		//
+		// Source must say WHICH of the two it was. "The API answered and
+		// publishes no digest" is a fact about the release that justifies the
+		// same-origin verdict. "The API could not be reached" (403 rate limit,
+		// timeout, DNS) is a gap in verification, and calling it a policy
+		// violation sends the reader to fix the feed when nothing is wrong
+		// with it — measured on the live v0.6.0 release, where the merge-result
+		// test reddened only because the anonymous API quota was exhausted.
+		if apiUnreachable {
+			return publishedDigest{
+				Digest: manifestDigest,
+				Source: manifestSource + " — independent cross-check NOT RUN: the GitHub release API could not be queried (rate limit, auth or network), so this digest is same-origin and NOT an independent anchor; retry with TOLLGATE_GITHUB_TOKEN set or when the quota resets",
+			}
+		}
 		return publishedDigest{Digest: manifestDigest, Source: manifestSource}
 	}
 	if body, status, err := httpGetBytesForDigest(assetURL+sha256SidecarSuffix, nil); err == nil && status == http.StatusOK {
