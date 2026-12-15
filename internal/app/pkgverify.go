@@ -339,30 +339,20 @@ func firstDigestToken(body []byte) string {
 
 // githubReleaseAssetDigest looks assetName up in the release's asset list and
 // returns its published sha256 digest. GitHub computes `digest` server-side,
-// so it is published independently of the bytes we downloaded.
+// so it is published independently of the bytes we downloaded. The boolean is
+// true only when the API answered with a non-empty normalized digest.
 func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
-	d, ok, _ := githubReleaseAssetDigestStatus(assetURL, assetName)
-	return d, ok
+	d, _, answered := githubReleaseAssetDigestStatus(assetURL, assetName)
+	return d, answered && d != ""
 }
 
-// githubReleaseAssetDigestStatus is githubReleaseAssetDigest plus the reason the
-// answer is missing, so a caller can distinguish the two cases that look
-// identical from a bare (\"\", false):
-//
-//	queried   false — the API was never asked (not a GitHub release URL) or the
-//	                  request could not be made. Nothing is known about the
-//	                  release's digest.
-//	queried   true  — the API answered, and this asset publishes no digest (or
-//	                  the release carries no such asset). This is a fact about
-//	                  the release, not a gap in our knowledge.
-//
-// The distinction matters because the failure that reddened #167's merge result
-// was an HTTP 403 rate-limit: the feed manifest was reachable and carried a
-// digest, the cross-check could not run, and the resulting verdict was
-// indistinguishable from "this release has no independent anchor". Measured
-// 2026-12-12 on the live v0.6.0 release: with the API reachable the digest is
-// independent=true; rate-limited it is independent=false with an empty Source,
-// and TestLivePackageDigestRejectsCorruptedBytes then blames the feed.
+// githubReleaseAssetDigestStatus distinguishes an attempted query from a usable
+// answer. queried is true once an API request is attempted; answered is true
+// only for HTTP 200 with a decoded release response. A missing asset or empty
+// digest is an answered query, but the legacy wrapper still returns false.
+// Transport errors, non-200 responses (including 403), and malformed JSON are
+// not answered queries. These states can explain an unavailable cross-check;
+// local fixtures do not establish the cause of any historical live failure.
 func githubReleaseAssetDigestStatus(assetURL, assetName string) (digest string, queried bool, answered bool) {
 	owner, repo, tag, name, ok := releaseAssetRef(assetURL)
 	if !ok {
@@ -386,7 +376,7 @@ func githubReleaseAssetDigestStatus(assetURL, assetName string) (digest string, 
 	apiURL := githubAPIBase + "/repos/" + owner + "/" + repo + "/releases/tags/" + url.PathEscape(tag)
 	body, status, err := httpGetBytesForDigest(apiURL, headers)
 	// The request was attempted; whether it produced a usable answer is the
-	// second return.
+	// third return.
 	queried = true
 	if err != nil || status != http.StatusOK {
 		return "", queried, false

@@ -161,6 +161,16 @@ different main-tip builds can carry the same version string and different
 commits, so the commit — not the version string — is what pins a main-tip
 artifact.
 
+### Digest lookup contract
+
+The legacy `githubReleaseAssetDigest` boolean means a non-empty normalized
+SHA256 digest was obtained from an answered API query, not merely that a
+request was attempted. Missing assets, empty digests, malformed JSON and HTTP
+403 return `("", false)`. The status helper separately reports `queried` and
+`answered`, allowing callers to distinguish an unavailable cross-check from
+an answered release without a digest. Local contract fixtures do not prove
+that rate limiting caused a historical live-test failure.
+
 ## Fallback behaviour
 
 Feed URL first; pinned GitHub release second (aarch64 only today); then the
