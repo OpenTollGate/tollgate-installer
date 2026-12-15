@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "tollgate-wrt の init スクリプトがありません — パッケージのインストールに失敗しました",
   "jobError.noWifiDevice": "UCI に wifi-device が見つかりません — STA アップリンクを設定できません",
   "jobError.imagePush": "OpenWrt イメージをルーターへ転送できませんでした",
-  "cobrador.intro": "すべての料金所には Cobrador があります。",
-  "cobrador.infoLabel": "__コブラドール__とは何ですか?",
-  "cobrador.infoBody": "Cobrador アイランドは、TollGate オペレーターが出会い、ピアリングし、SATs をスタックする場所です。あなたはこの門のCobradorです。",
-  "cobrador.success": "お帰りなさい、__コブラドール__。",
+  "cobrador.intro": "すべての TollGate オペレーターは c08r4d0r です — cobrador（スペイン語・ポルトガル語で「料金徴収人」）に由来する共通のペンネームです。",
+  "cobrador.infoLabel": "c08r4d0r とは？",
+  "cobrador.infoBody": "c08r4d0r は TollGate オペレーター共通のペンネームです。cobrador を leetspeak で書いたもので、スペイン語とポルトガル語で「料金徴収人」を意味します。",
+  "cobrador.success": "あなたは c08r4d0r です — TollGate へようこそ。",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

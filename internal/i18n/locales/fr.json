@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "Script d'init tollgate-wrt manquant — l'installation du paquet a échoué",
   "jobError.noWifiDevice": "Aucun wifi-device trouvé dans UCI — impossible de configurer la liaison STA",
   "jobError.imagePush": "échec de l'envoi de l'image OpenWrt au routeur",
-  "cobrador.intro": "Chaque TollGate a un Cobrador.",
-  "cobrador.infoLabel": "Qu'est-ce qu'un Cobrador ?",
-  "cobrador.infoBody": "L'île Cobrador est l'endroit où les opérateurs TollGate se rencontrent, s'échangent et empilent SATs. Vous êtes le Cobrador de cette porte.",
-  "cobrador.success": "Bienvenue à la maison, Cobrador.",
+  "cobrador.intro": "Chaque opérateur TollGate est un c08r4d0r — un pseudonyme partagé, de cobrador, espagnol et portugais pour « percepteur de péage ».",
+  "cobrador.infoLabel": "Qu’est-ce qu’un c08r4d0r ?",
+  "cobrador.infoBody": "c08r4d0r est un pseudonyme partagé par les opérateurs TollGate. C’est du leetspeak pour cobrador, espagnol et portugais pour « percepteur de péage ».",
+  "cobrador.success": "Vous êtes un c08r4d0r — bienvenue sur TollGate.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

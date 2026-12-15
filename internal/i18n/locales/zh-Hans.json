@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "缺少 tollgate-wrt 启动脚本 — 软件包安装失败",
   "jobError.noWifiDevice": "UCI 中未找到 wifi-device — 无法配置 STA 上行链路",
   "jobError.imagePush": "无法将 OpenWrt 镜像推送到路由器",
-  "cobrador.intro": "每个收费站都有一个 Cobrador。",
-  "cobrador.infoLabel": "什么是 Cobrador？",
-  "cobrador.infoBody": "Cobrador 岛是 TollGate 操作员会面、对等和堆叠 SATs 的地方。你是这扇门的Cobrador。",
-  "cobrador.success": "欢迎回家，Cobrador。",
+  "cobrador.intro": "每位 TollGate 运营者都是 c08r4d0r——一个共享化名，源自 cobrador，在西班牙语和葡萄牙语中意为“收费员”。",
+  "cobrador.infoLabel": "什么是 c08r4d0r？",
+  "cobrador.infoBody": "c08r4d0r 是所有 TollGate 运营者的共享化名。它是 cobrador 的 leetspeak 写法，cobrador 在西班牙语和葡萄牙语中意为“收费员”。",
+  "cobrador.success": "您是 c08r4d0r——欢迎使用 TollGate。",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

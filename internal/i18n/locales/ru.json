@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "Отсутствует init-скрипт tollgate-wrt — установка пакета не удалась",
   "jobError.noWifiDevice": "В UCI не найдено ни одного wifi-device — невозможно настроить STA-аплинк",
   "jobError.imagePush": "не удалось передать образ OpenWrt на роутер",
-  "cobrador.intro": "Каждый шлюз TollGate имеет Cobrador.",
-  "cobrador.infoLabel": "Что такое __КОБРАДОР__?",
-  "cobrador.infoBody": "Остров Cobrador — это место, где операторы TollGate встречаются, обмениваются информацией и объединяют SATs. Ты __КОБРАДОР__ этих ворот.",
-  "cobrador.success": "Добро пожаловать домой, __КОБРАДОР__.",
+  "cobrador.intro": "Каждый оператор TollGate — c08r4d0r, общий псевдоним от cobrador, испанского и португальского слова «сборщик платы».",
+  "cobrador.infoLabel": "Что такое c08r4d0r?",
+  "cobrador.infoBody": "c08r4d0r — общий псевдоним операторов TollGate. Это leetspeak от cobrador, испанского и португальского слова «сборщик платы».",
+  "cobrador.success": "Вы — c08r4d0r. Добро пожаловать в TollGate.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "سكربت تهيئة tollgate-wrt مفقود — فشل تثبيت الحزمة",
   "jobError.noWifiDevice": "لم يُعثر على wifi-device في UCI — تعذّر إعداد وصلة STA",
   "jobError.imagePush": "تعذّر دفع صورة OpenWrt إلى الراوتر",
-  "cobrador.intro": "كل بوابة تحصيل رسوم لديها Cobrador.",
-  "cobrador.infoLabel": "ما هو __كوبرادور__؟",
-  "cobrador.infoBody": "جزيرة Cobrador هي المكان الذي يلتقي فيه مشغلو TollGate ويتبادلون المعلومات ويجمعون SATs. أنت __كوبرادور__ لهذه البوابة.",
-  "cobrador.success": "مرحبًا بك في بيتك، __كوبرادور__.",
+  "cobrador.intro": "كل مشغل TollGate هو c08r4d0r — اسم مستعار مشترك، من cobrador، وتعني بالإسبانية والبرتغالية «جامع الرسوم».",
+  "cobrador.infoLabel": "ما هو c08r4d0r؟",
+  "cobrador.infoBody": "c08r4d0r هو اسم مستعار مشترك لمشغلي TollGate. وهو تهجئة leetspeak لكلمة cobrador، وتعني بالإسبانية والبرتغالية «جامع الرسوم».",
+  "cobrador.success": "أنت c08r4d0r — مرحبًا بك في TollGate.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

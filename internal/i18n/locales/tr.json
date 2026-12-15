@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "tollgate-wrt başlangıç betiği eksik — paket kurulumu başarısız oldu",
   "jobError.noWifiDevice": "UCI'da wifi-device bulunamadı — STA bağlantısı yapılandırılamıyor",
   "jobError.imagePush": "OpenWrt imajı yönlendiriciye gönderilemedi",
-  "cobrador.intro": "Her TollGate'in bir Cobrador'u vardır.",
-  "cobrador.infoLabel": "__KOBRADOR__ nedir?",
-  "cobrador.infoBody": "Cobrador Adası, TollGate operatörlerinin buluştuğu, eşleştiği ve SATs'yi yığınladığı yerdir. Siz bu kapının __KOBRADOR__'susunuz.",
-  "cobrador.success": "Evine hoş geldin, Cobrador.",
+  "cobrador.intro": "Her TollGate operatörü bir c08r4d0r’dir — cobrador kelimesinden gelen, İspanyolca ve Portekizcede “ücret tahsildarı” anlamına gelen ortak bir takma ad.",
+  "cobrador.infoLabel": "c08r4d0r nedir?",
+  "cobrador.infoBody": "c08r4d0r, TollGate operatörleri için ortak bir takma addır. Cobrador kelimesinin leetspeak yazımıdır; İspanyolca ve Portekizcede “ücret tahsildarı” anlamına gelir.",
+  "cobrador.success": "Bir c08r4d0r’sin — TollGate’e hoş geldin.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }
