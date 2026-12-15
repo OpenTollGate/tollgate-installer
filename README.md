@@ -266,11 +266,13 @@ store, then a machine-shaped hostname, then a machine-shaped captive SSID, then
 a mint. The contract is shared with tollgate-module-basic-go (same store, same
 order, same alphabet); see [docs/device-identity.md](docs/device-identity.md).
 
-The private SSID operator defaults to `c08r4d0r` — leetspeak for *cobrador*,
-Spanish for the person who collects the toll/fare. A brand build can set it with
+The private SSID operator defaults to `c08r4d0r` — a shared pseudonym for
+TollGate operators, from *cobrador*, Spanish and Portuguese for “fee collector.”
+Every TollGate operator is a c08r4d0r. A brand build can set a custom token with
 `--operator-token <token>` or `TOLLGATE_OPERATOR_TOKEN`. The admin schema field
-`private_ssid_operator` overrides it per router, and `ssid_suffix` controls the
-suffix shared by both SSIDs.
+`private_ssid_operator` overrides it per router (on the admin board under
+Settings → WiFi Names), and `ssid_suffix` controls the suffix shared by both
+SSIDs.
 
 ### Which `tollgate-wrt` package gets installed
 

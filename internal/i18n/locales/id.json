@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "Skrip init tollgate-wrt tidak ada — instalasi paket gagal",
   "jobError.noWifiDevice": "Tidak ada wifi-device di UCI — uplink STA tidak dapat dikonfigurasi",
   "jobError.imagePush": "gagal mengirim image OpenWrt ke router",
-  "cobrador.intro": "Setiap Gerbang Tol mempunyai Cobrador.",
-  "cobrador.infoLabel": "Apa itu Cobrador?",
-  "cobrador.infoBody": "Pulau Cobrador adalah tempat operator TollGate bertemu, melakukan peer, dan menumpuk SATs. Anda adalah Cobrador gerbang ini.",
-  "cobrador.success": "Selamat datang di rumah, Cobrador.",
+  "cobrador.intro": "Setiap operator TollGate adalah seorang c08r4d0r — pseudonim bersama, dari cobrador, bahasa Spanyol dan Portugis untuk “pemungut biaya”.",
+  "cobrador.infoLabel": "Apa itu c08r4d0r?",
+  "cobrador.infoBody": "c08r4d0r adalah pseudonim bersama untuk operator TollGate. Ini leetspeak dari cobrador, bahasa Spanyol dan Portugis untuk “pemungut biaya”.",
+  "cobrador.success": "Anda adalah seorang c08r4d0r — selamat datang di TollGate.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

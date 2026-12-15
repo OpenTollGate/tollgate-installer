@@ -221,9 +221,9 @@
   "jobError.initScriptMissing": "Thiếu script khởi động tollgate-wrt — cài đặt gói thất bại",
   "jobError.noWifiDevice": "Không tìm thấy wifi-device nào trong UCI — không thể cấu hình uplink STA",
   "jobError.imagePush": "không thể đẩy ảnh OpenWrt lên router",
-  "cobrador.intro": "Mỗi Cổng thu phí đều có Cobrador.",
-  "cobrador.infoLabel": "Cobrador là gì?",
-  "cobrador.infoBody": "Cobrador Đảo là nơi các nhà khai thác TollGate gặp nhau, ngang hàng và xếp chồng SATs. Bạn là Cobrador của cánh cổng này.",
-  "cobrador.success": "Chào mừng về nhà, Cobrador.",
+  "cobrador.intro": "Mỗi nhà khai thác TollGate là một c08r4d0r — bút danh chung, từ cobrador, tiếng Tây Ban Nha và Bồ Đào Nha nghĩa là “người thu phí”.",
+  "cobrador.infoLabel": "c08r4d0r là gì?",
+  "cobrador.infoBody": "c08r4d0r là bút danh chung của các nhà khai thác TollGate. Đây là cách viết leetspeak của cobrador, tiếng Tây Ban Nha và Bồ Đào Nha nghĩa là “người thu phí”.",
+  "cobrador.success": "Bạn là một c08r4d0r — chào mừng đến với TollGate.",
   "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }
