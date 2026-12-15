@@ -171,6 +171,15 @@ request was attempted. Missing assets, empty digests, malformed JSON and HTTP
 an answered release without a digest. Local contract fixtures do not prove
 that rate limiting caused a historical live-test failure.
 
+`TestLivePackageDigestRejectsCorruptedBytes` fails when independent proof is
+missing, including when the API cross-check is unavailable. Its only exclusion
+is explicit `-short` mode; that exclusion is not live acceptance evidence.
+`TestPackageDigestAcceptanceUnavailableCrosscheck` drives the actual acceptance
+test in subprocesses through a network-free HTTP transport: an unavailable API
+must exit nonzero before downloading, while agreeing anchors must verify the
+fixture and reject its corrupted copy. This proves gate behavior, not the live
+release or router installation.
+
 ## Fallback behaviour
 
 Feed URL first; pinned GitHub release second (aarch64 only today); then the

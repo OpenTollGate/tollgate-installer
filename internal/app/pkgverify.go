@@ -398,9 +398,7 @@ func githubReleaseAssetDigestStatus(assetURL, assetName string) (digest string, 
 			// The API answered: this asset exists and publishes no digest.
 			// That is a FACT about the release (a policy failure worth failing
 			// on), not a gap in our knowledge — so answered is true. Returning
-			// false here would let a same-origin-only release be skipped as an
-			// environment problem instead of failing the anchor test, which is
-			// the very defect this function was split out to remove.
+			// false here would misclassify an answered query as unavailable.
 			return "", queried, true
 		}
 	}
@@ -561,13 +559,12 @@ func publishedDigestForAsset(assetURL string, getenv func(string) string) publis
 		// publishes no digest" is a fact about the release that justifies the
 		// same-origin verdict. "The API could not be reached" (403 rate limit,
 		// timeout, DNS) is a gap in verification, and calling it a policy
-		// violation sends the reader to fix the feed when nothing is wrong
-		// with it — measured on the live v0.6.0 release, where the merge-result
-		// test reddened only because the anonymous API quota was exhausted.
+		// violation would infer a feed defect without evidence. The original
+		// live failure did not capture enough HTTP evidence to prove its cause.
 		if apiUnreachable {
 			return publishedDigest{
 				Digest: manifestDigest,
-				Source: manifestSource + " — independent cross-check NOT RUN: the GitHub release API could not be queried (rate limit, auth or network), so this digest is same-origin and NOT an independent anchor; retry with TOLLGATE_GITHUB_TOKEN set or when the quota resets",
+				Source: manifestSource + " — independent cross-check NOT RUN: no usable GitHub release API answer was obtained (cause not established), so this digest is same-origin and NOT an independent anchor; inspect API/network access and credentials (TOLLGATE_GITHUB_TOKEN), then rerun verification",
 			}
 		}
 		return publishedDigest{Digest: manifestDigest, Source: manifestSource}

@@ -7,22 +7,10 @@ import (
 	"testing"
 )
 
-// The live package-digest test can only observe ONE of the two ways an
-// independent anchor can be missing, and which one it observes depends on the
-// anonymous GitHub API quota. Those are different problems with different
-// owners:
-//
-//   - the release publishes no digest from a second origin → a policy failure
-//     in the FEED, which must fail the test loudly;
-//   - the API could not be queried (403 rate limit, timeout, no token) → a gap
-//     in THIS environment, which must be reported as such and must never be
-//     blamed on the release.
-//
-// Conflating them is how the merge result of #167 went red against a release
-// that is perfectly fine (measured 2026-12-12: api.github.com answered 403 for
-// the anonymous quota, the manifest digest resolved, and the test reported "is
-// NOT an independent anchor"). These tests pin the distinction with a local
-// server, so they are deterministic and offline.
+// These offline fixtures distinguish an answered API query without a digest
+// from an unavailable cross-check. Neither supplies independent proof, so both
+// must fail acceptance. They do not establish the HTTP cause of the historical
+// live failure; rate limiting is one simulated case, not a proven diagnosis.
 
 const fixtureDigest = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
 
