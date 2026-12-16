@@ -163,7 +163,7 @@
   "success.subtitle": "Votre routeur est désormais un point d'accès WiFi Bitcoin.",
   "success.body": "Connectez-vous au réseau WiFi et ouvrez n'importe quel site web pour voir le portail de paiement.",
   "credential.title": "Le nouveau mot de passe root du routeur",
-  "credential.warnSuccess": "Votre routeur n'avait pas de mot de passe root, la valeur par défaut a donc été appliquée. La valeur est affichée UNE SEULE FOIS ici, et une copie est également enregistrée dans un fichier sur cette machine (mode 600) avant que vous ne fermiez ou rechargeassiez cette page. Remplacez-la par la vôtre après vous être connecté au tableau de bord d'administration du routeur.",
+  "credential.warnSuccess": "Votre routeur n'avait pas de mot de passe root, la valeur par défaut a donc été appliquée. La valeur est affichée UNE SEULE FOIS ici. Copiez-la avant de fermer ou de recharger cette page — cet écran ne la montrera plus. Si l'assistant a également pu écrire un fichier de récupération, son chemin est indiqué ci-dessous. Remplacez-la par la vôtre après vous être connecté au tableau de bord d'administration du routeur.",
   "credential.warnFailure": "Ce déploiement a échoué APRÈS que le mot de passe root du routeur a déjà été défini. La valeur est affichée UNE SEULE FOIS ici, et une copie est également enregistrée dans un fichier sur cette machine (mode 600) avant que vous ne fermiez ou rechargeassiez cette page — vous en aurez besoin pour joindre le routeur.",
   "credential.copy": "Copier",
   "credential.copyAria": "Copier le mot de passe root dans le presse-papiers",

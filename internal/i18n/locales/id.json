@@ -163,7 +163,7 @@
   "success.subtitle": "Router Anda kini menjadi hotspot WiFi Bitcoin.",
   "success.body": "Sambungkan ke jaringan WiFi dan buka situs web apa pun untuk melihat portal pembayaran.",
   "credential.title": "Kata sandi root baru router",
-  "credential.warnSuccess": "Router Anda tidak punya kata sandi root, jadi dipasang nilai bawaan. Nilai ini ditampilkan SEKALI di sini, dan salinannya juga disimpan ke berkas di mesin ini (mode 600) sebelum Anda menutup atau memuat ulang halaman ini. Ganti dengan kata sandi Anda sendiri setelah masuk ke papan admin router.",
+  "credential.warnSuccess": "Router Anda tidak punya kata sandi root, jadi dipasang nilai bawaan. Nilai ini ditampilkan SEKALI di sini. Salin sebelum Anda menutup atau memuat ulang halaman ini — layar ini tidak akan menampilkannya lagi. Jika wizard juga berhasil menulis file pemulihan, jalurnya disebutkan di bawah. Ganti dengan kata sandi Anda sendiri setelah masuk ke papan admin router.",
   "credential.warnFailure": "Penyebaran ini gagal SETELAH kata sandi root router sudah dipasang. Nilai ini ditampilkan SEKALI di sini, dan salinannya juga disimpan ke berkas di mesin ini (mode 600) sebelum Anda menutup atau memuat ulang halaman ini — Anda akan memerlukannya untuk menjangkau router.",
   "credential.copy": "Salin",
   "credential.copyAria": "Salin kata sandi root ke papan klip",
