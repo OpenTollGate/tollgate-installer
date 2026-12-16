@@ -153,7 +153,7 @@ func TestMintSelectorCopyIsBrandNeutral(t *testing.T) {
 	// the guard asserts the copy an operator actually reads next to the field.
 	// The <option> labels are real choices (a mint the operator may pick) and
 	// are deliberately out of scope: they are data, not a preference claim.
-	selector := regexp.MustCompile(`(?s)<select id="mint">.*?</select>\s*<div class="hint">(.*?)</div>`)
+	selector := regexp.MustCompile(`(?s)<select id="mint">.*?</select>\s*<div class="hint"[^>]*>(.*?)</div>`)
 	m := selector.FindStringSubmatch(page)
 	if m == nil {
 		t.Fatalf("could not find the mint selector hint (<select id=\"mint\"> followed by <div class=\"hint\">) — the guard cannot prove anything about copy it cannot locate. Update the selector or this guard deliberately, not by loosening it.")
