@@ -103,6 +103,13 @@ DISCUSSION_ALLOWLIST=(
     # prose record the module exempts (its CONTRIBUTING.md and CHANGELOG.md).
     'AGENTS.md'
     'CHANGELOG.md'
+    # Test fixtures that verify the brand-input path itself. These files are
+    # not shipped to routers; they must spell a sample brand token to prove
+    # the wizard accepts one and derives hostname/SSID/adoption output from it.
+    # Keep this scoped to the two fixture-bearing test files rather than all
+    # *_test.go, so a literal in a new test file is still reviewed.
+    'internal/app/brand_assets_test.go'
+    'internal/app/brand_token_test.go'
 )
 
 # ─── the one documented, path-scoped, line-scoped exemption ───────────────
