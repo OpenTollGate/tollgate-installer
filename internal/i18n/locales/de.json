@@ -163,7 +163,7 @@
   "success.subtitle": "Dein Router ist jetzt ein Bitcoin-WLAN-Hotspot.",
   "success.body": "Verbinde dich mit dem WLAN-Netzwerk und öffne eine beliebige Website, um das Zahlungsportal zu sehen.",
   "credential.title": "Das neue Root-Passwort des Routers",
-  "credential.warnSuccess": "Dein Router hatte kein Root-Passwort, daher wurde der Standard gesetzt. Der Wert wird hier EINMAL angezeigt, und eine Kopie wird zusätzlich in einer Datei auf diesem Rechner gespeichert (Modus 600), bevor du diese Seite schließt oder neu lädst. Ändere es nach der Anmeldung am Admin-Board des Routers in ein eigenes.",
+  "credential.warnSuccess": "Dein Router hatte kein Root-Passwort, daher wurde der Standard gesetzt. Der Wert wird hier EINMAL angezeigt. Kopiere ihn, bevor du diese Seite schließt oder neu lädst — dieser Bildschirm zeigt ihn nicht noch einmal. Falls der Assistent zusätzlich eine Wiederherstellungsdatei schreiben konnte, wird deren Pfad unten genannt. Ändere es nach der Anmeldung am Admin-Board des Routers in ein eigenes.",
   "credential.warnFailure": "Dieses Deployment ist fehlgeschlagen, NACHDEM das Root-Passwort des Routers bereits gesetzt wurde. Der Wert wird hier EINMAL angezeigt, und eine Kopie wird zusätzlich in einer Datei auf diesem Rechner gespeichert (Modus 600), bevor du diese Seite schließt oder neu lädst – du brauchst ihn, um den Router zu erreichen.",
   "credential.copy": "Kopieren",
   "credential.copyAria": "Root-Passwort in die Zwischenablage kopieren",

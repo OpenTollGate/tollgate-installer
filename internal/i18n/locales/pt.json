@@ -163,7 +163,7 @@
   "success.subtitle": "Seu roteador agora é um hotspot WiFi de Bitcoin.",
   "success.body": "Conecte-se à rede WiFi e abra qualquer site para ver o portal de pagamento.",
   "credential.title": "A nova senha root do roteador",
-  "credential.warnSuccess": "Seu roteador não tinha senha root, então foi definida a padrão. O valor é mostrado UMA ÚNICA VEZ aqui, e uma cópia também é salva num arquivo nesta máquina (modo 600) antes de você fechar ou recarregar esta página. Troque por uma sua depois de entrar no painel de administração do roteador.",
+  "credential.warnSuccess": "Seu roteador não tinha senha root, então foi definida a padrão. O valor é mostrado UMA ÚNICA VEZ aqui. Copie-o antes de fechar ou recarregar esta página — esta tela não o mostrará novamente. Se o assistente também conseguiu gravar um arquivo de recuperação, o caminho aparece abaixo. Troque por uma sua depois de entrar no painel de administração do roteador.",
   "credential.warnFailure": "Esta implantação falhou DEPOIS de a senha root do roteador já ter sido definida. O valor é mostrado UMA ÚNICA VEZ aqui, e uma cópia também é salva num arquivo nesta máquina (modo 600) antes de você fechar ou recarregar esta página — você vai precisar dela para alcançar o roteador.",
   "credential.copy": "Copiar",
   "credential.copyAria": "Copiar a senha root para a área de transferência",

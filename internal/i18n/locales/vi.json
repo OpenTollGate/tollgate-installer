@@ -163,7 +163,7 @@
   "success.subtitle": "Bộ định tuyến của bạn giờ là một điểm phát WiFi Bitcoin.",
   "success.body": "Kết nối với mạng WiFi và mở bất kỳ trang web nào để thấy cổng thanh toán.",
   "credential.title": "Mật khẩu root mới của bộ định tuyến",
-  "credential.warnSuccess": "Bộ định tuyến của bạn không có mật khẩu root, nên đã đặt mật khẩu mặc định. Giá trị chỉ hiển thị MỘT LẦN tại đây, và một bản sao cũng được lưu vào tệp trên máy này (chế độ 600) trước khi bạn đóng hoặc tải lại trang này. Hãy đổi thành mật khẩu của riêng bạn sau khi đăng nhập bảng quản trị bộ định tuyến.",
+  "credential.warnSuccess": "Bộ định tuyến của bạn không có mật khẩu root, nên đã đặt mật khẩu mặc định. Giá trị chỉ hiển thị MỘT LẦN tại đây. Hãy sao chép trước khi đóng hoặc tải lại trang này — màn hình này sẽ không hiển thị lại. Nếu trình hướng dẫn cũng ghi được tệp khôi phục, đường dẫn sẽ được nêu bên dưới. Hãy đổi thành mật khẩu của riêng bạn sau khi đăng nhập bảng quản trị bộ định tuyến.",
   "credential.warnFailure": "Lần triển khai này thất bại SAU KHI mật khẩu root của bộ định tuyến đã được đặt. Giá trị chỉ hiển thị MỘT LẦN tại đây, và một bản sao cũng được lưu vào tệp trên máy này (chế độ 600) trước khi bạn đóng hoặc tải lại trang này — bạn sẽ cần nó để tiếp cận bộ định tuyến.",
   "credential.copy": "Sao chép",
   "credential.copyAria": "Sao chép mật khẩu root vào clipboard",
