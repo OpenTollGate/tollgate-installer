@@ -339,11 +339,24 @@ func firstDigestToken(body []byte) string {
 
 // githubReleaseAssetDigest looks assetName up in the release's asset list and
 // returns its published sha256 digest. GitHub computes `digest` server-side,
-// so it is published independently of the bytes we downloaded.
+// so it is published independently of the bytes we downloaded. The boolean is
+// true only when the API answered with a non-empty normalized digest.
 func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
+	d, _, answered := githubReleaseAssetDigestStatus(assetURL, assetName)
+	return d, answered && d != ""
+}
+
+// githubReleaseAssetDigestStatus distinguishes an attempted query from a usable
+// answer. queried is true once an API request is attempted; answered is true
+// only for HTTP 200 with a decoded release response. A missing asset or empty
+// digest is an answered query, but the legacy wrapper still returns false.
+// Transport errors, non-200 responses (including 403), and malformed JSON are
+// not answered queries. These states can explain an unavailable cross-check;
+// local fixtures do not establish the cause of any historical live failure.
+func githubReleaseAssetDigestStatus(assetURL, assetName string) (digest string, queried bool, answered bool) {
 	owner, repo, tag, name, ok := releaseAssetRef(assetURL)
 	if !ok {
-		return "", false
+		return "", false, false
 	}
 	if assetName == "" {
 		assetName = name
@@ -362,8 +375,11 @@ func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
 	}
 	apiURL := githubAPIBase + "/repos/" + owner + "/" + repo + "/releases/tags/" + url.PathEscape(tag)
 	body, status, err := httpGetBytesForDigest(apiURL, headers)
+	// The request was attempted; whether it produced a usable answer is the
+	// third return.
+	queried = true
 	if err != nil || status != http.StatusOK {
-		return "", false
+		return "", queried, false
 	}
 	var rel struct {
 		Assets []struct {
@@ -372,17 +388,22 @@ func githubReleaseAssetDigest(assetURL, assetName string) (string, bool) {
 		} `json:"assets"`
 	}
 	if err := json.Unmarshal(body, &rel); err != nil {
-		return "", false
+		return "", queried, false
 	}
 	for _, a := range rel.Assets {
 		if a.Name == assetName {
 			if d := normalizeDigest(a.Digest); d != "" {
-				return d, true
+				return d, queried, true
 			}
-			return "", false
+			// The API answered: this asset exists and publishes no digest.
+			// That is a FACT about the release (a policy failure worth failing
+			// on), not a gap in our knowledge — so answered is true. Returning
+			// false here would misclassify an answered query as unavailable.
+			return "", queried, true
 		}
 	}
-	return "", false
+	// The API answered and the release carries no such asset.
+	return "", queried, true
 }
 
 // digestCrosscheckEnabled reports whether the manifest↔API digest cross-check
@@ -487,8 +508,29 @@ func publishedDigestForAsset(assetURL string, getenv func(string) string) publis
 	// policy, and a separate flag would create a state (manifest present,
 	// cross-check on, API answer ignored) that has no defined verdict.
 	apiDigest, apiOK := "", false
+	// apiUnreachable distinguishes "the API was asked and refused/could not be
+	// reached" from "the API answered and publishes no digest". Only the second
+	// is a fact about the release; the first is a gap in verification that must
+	// not be reported as a policy violation.
+	apiUnreachable := false
 	if manifestDigest == "" || digestCrosscheckEnabled(getenv) {
-		apiDigest, apiOK = githubReleaseAssetDigest(assetURL, name)
+		// Three values, three names: assigning (digest, queried, answered) into
+		// (digest, ok, queried) — which is what a careless version of this line
+		// did — makes apiOK true whenever the request was merely ATTEMPTED, so
+		// a 403 reads as "the API answered with no digest". That is exactly the
+		// conflation this change exists to remove, so the names are spelled out
+		// rather than positional.
+		var queried, answered bool
+		apiDigest, queried, answered = githubReleaseAssetDigestStatus(assetURL, name)
+		// apiOK keeps its original meaning — "there IS a digest to compare" —
+		// and is NOT the same question as "the API answered". A release whose
+		// asset exists with an empty digest field has answered and has no
+		// digest; treating that as ok would hand the API-only branch an empty
+		// digest and mark it Independent (caught by
+		// TestPublishedDigestSourcePrecedence/"API asset with an empty digest
+		// field yields nothing", which existed before this change).
+		apiOK = answered && apiDigest != ""
+		apiUnreachable = queried && !answered
 	}
 	// The manifest is preferred as the compared-against digest: it is the
 	// artifact a signer signs, so disagreements are reported in its terms.
@@ -512,6 +554,19 @@ func publishedDigestForAsset(assetURL string, getenv func(string) string) publis
 		}
 		// No API answer (or cross-check disabled): manifest alone is
 		// same-origin — never a pass (cold review finding 2).
+		//
+		// Source must say WHICH of the two it was. "The API answered and
+		// publishes no digest" is a fact about the release that justifies the
+		// same-origin verdict. "The API could not be reached" (403 rate limit,
+		// timeout, DNS) is a gap in verification, and calling it a policy
+		// violation would infer a feed defect without evidence. The original
+		// live failure did not capture enough HTTP evidence to prove its cause.
+		if apiUnreachable {
+			return publishedDigest{
+				Digest: manifestDigest,
+				Source: manifestSource + " — independent cross-check NOT RUN: no usable GitHub release API answer was obtained (cause not established), so this digest is same-origin and NOT an independent anchor; inspect API/network access and credentials (TOLLGATE_GITHUB_TOKEN), then rerun verification",
+			}
+		}
 		return publishedDigest{Digest: manifestDigest, Source: manifestSource}
 	}
 	if body, status, err := httpGetBytesForDigest(assetURL+sha256SidecarSuffix, nil); err == nil && status == http.StatusOK {
