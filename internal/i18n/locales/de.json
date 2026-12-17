@@ -148,7 +148,7 @@
   "margin.hint": "Aufschlag des Betreibers auf die Datenkosten. Standard 21 %.",
   "mint.label": "Cashu-Mint-Präferenz",
   "mint.defaultOption": "8333.space (Standard)",
-  "mint.hint": "Welchen Cashu-Mint der Router für Ecash-Zahlungen bevorzugen soll. Minibits vorübergehend entfernt (Fehler bei der DLEQ-Keyset-Rotation).",
+  "mint.hint": "Welchen Cashu-Mint der Router für Ecash-Zahlungen bevorzugen soll.",
   "forceflash.label": "Firmware erneut flashen (LÖSCHT die Router-Konfiguration; aktualisiert auf die festgelegte OpenWrt-Version)",
   "forceflash.hintBefore": "Wird normalerweise übersprungen, wenn der Router bereits OpenWrt ausführt. Aktivieren, um",
   "forceflash.hintAfter": "auf die festgelegte Version zu bringen (z. B. 24.10 → 25.12) und das Deployment dann auf dem sauberen System fortzusetzen.",

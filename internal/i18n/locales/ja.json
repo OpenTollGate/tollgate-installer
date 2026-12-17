@@ -148,7 +148,7 @@
   "margin.hint": "データ費用に上乗せする運用者の利幅。既定 21%。",
   "mint.label": "Cashu mint の優先設定",
   "mint.defaultOption": "8333.space（既定）",
-  "mint.hint": "ecash 決済でルーターが優先する Cashu mint。Minibits は一時的に削除されました（DLEQ キーセットローテーションの不具合）。",
+  "mint.hint": "ecash 決済でルーターが優先する Cashu mint。",
   "forceflash.label": "ファームウェアを強制再書き込み（ルーター設定を消去し、固定の OpenWrt リリースへ更新します）",
   "forceflash.hintBefore": "ルーターがすでに OpenWrt を実行している場合は通常スキップされます。有効にすると実行します",
   "forceflash.hintAfter": "固定リリース（例: 24.10 → 25.12）へ書き込み、その後クリーンなシステムでデプロイを続行します。",
