@@ -13,7 +13,6 @@ import (
 // wantProdMintURLs is the fixed production mint set that every real customer
 // deployment must ship — and the ONLY set when test_mints is off.
 var wantProdMintURLs = []string{
-	"https://mint.coinos.io",
 	"https://mint.minibits.cash/Bitcoin",
 	"https://mint.lnserver.com",
 	"https://mint.macadamia.cash",
@@ -37,7 +36,7 @@ func mintURLs(t *testing.T, raw string) []string {
 
 // TestDeployPayloadTestMintsDefaultOff is the core opt-in guarantee: a deploy
 // payload WITHOUT the test_mints field (or with it false) must produce a mint
-// config containing EXACTLY the 7 production mints and ZERO testnut entries.
+// config containing EXACTLY the 6 production mints and ZERO testnut entries.
 func TestDeployPayloadTestMintsDefaultOff(t *testing.T) {
 	payloads := []string{
 		// field absent entirely (legacy UI payloads)
@@ -56,12 +55,15 @@ func TestDeployPayloadTestMintsDefaultOff(t *testing.T) {
 			t.Errorf("payload %d: TestMints = true, want false (opt-in flag must default to false)", i)
 		}
 		got := mintURLs(t, defaultMintsJSON(req.TestMints))
-		if len(got) != 7 {
-			t.Errorf("payload %d: default mints count = %d, want exactly 7 (got %v)", i, len(got), got)
+		if len(got) != 6 {
+			t.Errorf("payload %d: default mints count = %d, want exactly 6 (got %v)", i, len(got), got)
 		}
 		for _, u := range got {
 			if strings.Contains(u, "testnut") {
 				t.Errorf("payload %d: testnut mint %q present with test_mints off — testnut must be opt-in only", i, u)
+			}
+			if u == "https://mint.coinos.io" {
+				t.Errorf("payload %d: closing coinos mint must not be a production default", i)
 			}
 		}
 		if !reflect.DeepEqual(got, wantProdMintURLs) {
@@ -71,7 +73,7 @@ func TestDeployPayloadTestMintsDefaultOff(t *testing.T) {
 }
 
 // TestDeployPayloadTestMintsOptIn: test_mints=true appends BOTH testnut
-// entries after the 7 production mints (9 total, order preserved).
+// entries after the 6 production mints (8 total, order preserved).
 func TestDeployPayloadTestMintsOptIn(t *testing.T) {
 	var req deployRequest
 	if err := json.Unmarshal([]byte(`{"ip":"192.168.1.1","password":"pw","lnurl":"test@wallet.app","test_mints":true}`), &req); err != nil {
@@ -81,8 +83,8 @@ func TestDeployPayloadTestMintsOptIn(t *testing.T) {
 		t.Fatal("TestMints = false, want true when payload sets test_mints:true")
 	}
 	got := mintURLs(t, defaultMintsJSON(req.TestMints))
-	if len(got) != 9 {
-		t.Fatalf("mints count = %d, want 9 (7 production + 2 testnut); got %v", len(got), got)
+	if len(got) != 8 {
+		t.Fatalf("mints count = %d, want 8 (6 production + 2 testnut); got %v", len(got), got)
 	}
 	want := append(append([]string{}, wantProdMintURLs...),
 		"https://nofee.testnut.cashu.space",
@@ -183,7 +185,7 @@ func TestMintConfigJqMerge(t *testing.T) {
 		return string(out)
 	}
 
-	baseConfig := `{"margin":0,"profit_share":[{"identity":"owner","factor":1},{"identity":"developer","factor":0}],"accepted_mints":[{"url":"https://mint.coinos.io","min_balance":64}]}`
+	baseConfig := `{"margin":0,"profit_share":[{"identity":"owner","factor":1},{"identity":"developer","factor":0}],"accepted_mints":[{"url":"https://mint.macadamia.cash","min_balance":64}]}`
 	// A FRESH router: no accepted_mints key at all. The old filter threw
 	// "Cannot iterate over null" here; the fixed filter must succeed.
 	emptyMintsConfig := `{"margin":0,"profit_share":[{"identity":"owner","factor":1},{"identity":"developer","factor":0}]}`
@@ -199,17 +201,17 @@ func TestMintConfigJqMerge(t *testing.T) {
 		wantDevF   float64
 	}{
 		{
-			name:       "empty custom mint adds only defaults, existing coinos kept, no dup",
+			name:       "empty custom mint adds only defaults, existing macadamia kept, no dup",
 			config:     baseConfig,
 			mintArg:    "",
-			want:       wantProdMintURLs,
+			want:       []string{"https://mint.macadamia.cash", "https://mint.minibits.cash/Bitcoin", "https://mint.lnserver.com", "https://mint.westernbtc.com", "https://kashu.me", "https://mint.cubabitcoin.org"},
 			wantMargin: 5, wantOwnerF: 0.9, wantDevF: 0.1,
 		},
 		{
 			name:       "custom mint appended once",
 			config:     baseConfig,
 			mintArg:    "https://mint.example.com",
-			want:       append(append([]string{"https://mint.coinos.io"}, "https://mint.example.com"), wantProdMintURLs[1:]...),
+			want:       []string{"https://mint.macadamia.cash", "https://mint.example.com", "https://mint.minibits.cash/Bitcoin", "https://mint.lnserver.com", "https://mint.westernbtc.com", "https://kashu.me", "https://mint.cubabitcoin.org"},
 			wantMargin: 5, wantOwnerF: 0.9, wantDevF: 0.1,
 		},
 		{
@@ -219,10 +221,9 @@ func TestMintConfigJqMerge(t *testing.T) {
 			// $mu=kashu is appended (not yet present in base config), then the
 			// $dm merge skips it ($have already includes it): same SET as the
 			// production list, but kashu sits at its appended slot.
-			want: []string{"https://mint.coinos.io", "https://kashu.me",
+			want: []string{"https://mint.macadamia.cash", "https://kashu.me",
 				"https://mint.minibits.cash/Bitcoin", "https://mint.lnserver.com",
-				"https://mint.macadamia.cash", "https://mint.westernbtc.com",
-				"https://mint.cubabitcoin.org"},
+				"https://mint.westernbtc.com", "https://mint.cubabitcoin.org"},
 			wantMargin: 5, wantOwnerF: 0.9, wantDevF: 0.1,
 		},
 		{
@@ -234,13 +235,11 @@ func TestMintConfigJqMerge(t *testing.T) {
 			wantMargin: 5, wantOwnerF: 0.9, wantDevF: 0.1,
 		},
 		{
-			name:    "testnut opt-in payload adds both testnut mints",
-			config:  baseConfig,
-			mintArg: "",
-			testnut: true,
-			want: append(append([]string{}, wantProdMintURLs...),
-				"https://nofee.testnut.cashu.space",
-				"https://testnut.cashu.space"),
+			name:       "testnut opt-in payload adds both testnut mints",
+			config:     baseConfig,
+			mintArg:    "",
+			testnut:    true,
+			want:       []string{"https://mint.macadamia.cash", "https://mint.minibits.cash/Bitcoin", "https://mint.lnserver.com", "https://mint.westernbtc.com", "https://kashu.me", "https://mint.cubabitcoin.org", "https://nofee.testnut.cashu.space", "https://testnut.cashu.space"},
 			wantMargin: 5, wantOwnerF: 0.9, wantDevF: 0.1,
 		},
 	}

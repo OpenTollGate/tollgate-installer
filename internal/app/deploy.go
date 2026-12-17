@@ -449,9 +449,11 @@ type mintCfg struct {
 	MinPurchaseSteps        int    `json:"min_purchase_steps"`
 }
 
-// prodMintJSONTemplate is the 7 production mints every real deployment gets.
-const prodMintJSONTemplate = `{"url":"https://mint.coinos.io","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
-    {"url":"https://mint.minibits.cash/Bitcoin","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
+// prodMintJSONTemplate is the 6 production mints every real deployment gets.
+// Coinos (https://mint.coinos.io) was removed when its Cashu mint began winding
+// down: /v1/info disables NUT-04/NUT-05 and quote creation returns HTTP 400
+// "This mint is closing. Deposits and Lightning withdrawals are off."
+const prodMintJSONTemplate = `{"url":"https://mint.minibits.cash/Bitcoin","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.lnserver.com","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.macadamia.cash","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.westernbtc.com","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
@@ -465,7 +467,7 @@ const testMintJSONTemplate = `{"url":"https://nofee.testnut.cashu.space","min_ba
     {"url":"https://testnut.cashu.space","min_balance":0,"balance_tolerance_percent":0,"payout_interval_seconds":999999,"min_payout_amount":999999,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0}`
 
 // defaultMintsJSON returns the accepted_mints JSON array the wizard writes
-// to the router's /etc/tollgate/config.json. ALWAYS the 7 production mints;
+// to the router's /etc/tollgate/config.json. ALWAYS the 6 production mints;
 // the 2 testnut test mints (fake Lightning, E2E purchase testing only) are
 // appended ONLY when includeTestnut is true — test mints are strictly
 // opt-in, real customer deployments never get them by default.
@@ -2024,7 +2026,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	}
 	if strings.Contains(cfgOut, "config updated") {
 		job.addLog("config.json: margin=" + strconv.Itoa(margin) + "%, devSplit=" + strconv.Itoa(devSplit) + "% (profit_share updated)")
-		mintsLog := "config.json: mints configured (coinos, minibits, lnserver, macadamia, westernbtc, kashu, cubabitcoin)"
+		mintsLog := "config.json: mints configured (minibits, lnserver, macadamia, westernbtc, kashu, cubabitcoin)"
 		if req.TestMints {
 			mintsLog += " + testnut x2 (E2E test mints — opt-in)"
 		}
