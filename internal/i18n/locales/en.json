@@ -149,7 +149,7 @@
   "margin.hint": "Operator markup added on top of data costs. Default 21%.",
   "mint.label": "Cashu mint preference",
   "mint.defaultOption": "8333.space (default)",
-  "mint.hint": "Which Cashu mint the router should prefer for ecash payments. Minibits temporarily removed (DLEQ keyset rotation bug).",
+  "mint.hint": "Which Cashu mint the router should prefer for ecash payments.",
   "forceflash.label": "Force reflash firmware (ERASES router config; upgrades to the pinned OpenWrt release)",
   "forceflash.hintBefore": "Normally skipped when the router already runs OpenWrt. Enable to run",
   "forceflash.hintAfter": "onto the pinned release (e.g. 24.10 → 25.12), then continue the deploy on the clean system.",

@@ -148,7 +148,7 @@
   "margin.hint": "Majoration de l'opérateur ajoutée au coût des données. Par défaut 21 %.",
   "mint.label": "Préférence de mint Cashu",
   "mint.defaultOption": "8333.space (par défaut)",
-  "mint.hint": "Le mint Cashu que le routeur doit privilégier pour les paiements ecash. Minibits temporairement retiré (bug de rotation des keysets DLEQ).",
+  "mint.hint": "Le mint Cashu que le routeur doit privilégier pour les paiements ecash.",
   "forceflash.label": "Reflasher le firmware (EFFACE la configuration du routeur ; met à niveau vers la version OpenWrt épinglée)",
   "forceflash.hintBefore": "Généralement ignoré si le routeur exécute déjà OpenWrt. Activez pour exécuter",
   "forceflash.hintAfter": "sur la version épinglée (par ex. 24.10 → 25.12), puis poursuivre le déploiement sur le système propre.",

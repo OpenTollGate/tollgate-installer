@@ -148,7 +148,7 @@
   "margin.hint": "Markup operator di atas biaya data. Bawaan 21%.",
   "mint.label": "Preferensi mint Cashu",
   "mint.defaultOption": "8333.space (bawaan)",
-  "mint.hint": "Cashu mint mana yang harus diutamakan router untuk pembayaran ecash. Minibits dihapus sementara (bug rotasi keyset DLEQ).",
+  "mint.hint": "Cashu mint mana yang harus diutamakan router untuk pembayaran ecash.",
   "forceflash.label": "Paksa flash ulang firmware (MENGHAPUS konfigurasi router; meningkatkan ke rilis OpenWrt yang dipatok)",
   "forceflash.hintBefore": "Biasanya dilewati bila router sudah menjalankan OpenWrt. Aktifkan untuk menjalankan",
   "forceflash.hintAfter": "ke rilis yang dipatok (mis. 24.10 → 25.12), lalu lanjutkan penyebaran di sistem bersih.",

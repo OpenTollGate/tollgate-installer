@@ -148,7 +148,7 @@
   "margin.hint": "运营者在数据成本之上增加的加价。默认 21%。",
   "mint.label": "Cashu mint 偏好",
   "mint.defaultOption": "8333.space（默认）",
-  "mint.hint": "路由器为 ecash 支付优先使用哪个 Cashu mint。Minibits 已暂时移除（DLEQ 密钥集轮换缺陷）。",
+  "mint.hint": "路由器为 ecash 支付优先使用哪个 Cashu mint。",
   "forceflash.label": "强制重刷固件（会清除路由器配置；升级到固定版本的 OpenWrt）",
   "forceflash.hintBefore": "当路由器已运行 OpenWrt 时通常跳过。启用后将执行",
   "forceflash.hintAfter": "刷到固定版本（例如 24.10 → 25.12），然后在干净系统上继续部署。",

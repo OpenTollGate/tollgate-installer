@@ -148,7 +148,7 @@
   "margin.hint": "Operatörün veri maliyetinin üzerine eklediği kâr payı. Varsayılan %21.",
   "mint.label": "Cashu mint tercihi",
   "mint.defaultOption": "8333.space (varsayılan)",
-  "mint.hint": "Yönlendiricinin ecash ödemeleri için hangi Cashu mint'i tercih edeceği. Minibits geçici olarak kaldırıldı (DLEQ anahtar seti döndürme hatası).",
+  "mint.hint": "Yönlendiricinin ecash ödemeleri için hangi Cashu mint'i tercih edeceği.",
   "forceflash.label": "Ürün yazılımını zorla yeniden yaz (YÖNLENDİRİCİ yapılandırmasını SİLER; sabitlenmiş OpenWrt sürümüne yükseltir)",
   "forceflash.hintBefore": "Yönlendirici zaten OpenWrt çalıştırıyorsa genellikle atlanır. Çalıştırmak için etkinleştirin",
   "forceflash.hintAfter": "sabitlenmiş sürüme (ör. 24.10 → 25.12), sonra temiz sistemde dağıtıma devam edin.",

@@ -148,7 +148,7 @@
   "margin.hint": "Mức tăng giá của người vận hành trên chi phí dữ liệu. Mặc định 21%.",
   "mint.label": "Tùy chọn Cashu mint",
   "mint.defaultOption": "8333.space (mặc định)",
-  "mint.hint": "Bộ định tuyến nên ưu tiên Cashu mint nào cho thanh toán ecash. Minibits tạm thời bị gỡ (lỗi luân chuyển keyset DLEQ).",
+  "mint.hint": "Bộ định tuyến nên ưu tiên Cashu mint nào cho thanh toán ecash.",
   "forceflash.label": "Buộc ghi lại firmware (XÓA cấu hình bộ định tuyến; nâng cấp lên bản OpenWrt được ghim)",
   "forceflash.hintBefore": "Thường được bỏ qua khi bộ định tuyến đã chạy OpenWrt. Bật để chạy",
   "forceflash.hintAfter": "lên bản được ghim (ví dụ 24.10 → 25.12), rồi tiếp tục triển khai trên hệ thống sạch.",
