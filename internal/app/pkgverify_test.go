@@ -695,7 +695,8 @@ func TestLivePackageDigestRejectsCorruptedBytes(t *testing.T) {
 			feedReleaseTag, assetNameFromURL(assetURL), sha256SumsAssetName)
 	}
 	if !independent {
-		t.Fatalf("the digest for the pinned feed release came from %q and is NOT an independent anchor — a green verdict must not rest on same-origin data alone (cold review finding 2; cross-check policy card t_a8d79292)", source)
+		// Missing proof must fail acceptance regardless of the cause.
+		t.Fatalf("acceptance proof incomplete: the digest for the pinned feed release came from %q and is NOT an independent anchor; this does not establish a feed defect or the cause of the unavailable cross-check — restore verification and rerun", source)
 	}
 
 	data, err := httpGetFile(assetURL)
