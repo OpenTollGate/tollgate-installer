@@ -163,7 +163,7 @@
   "success.subtitle": "Yönlendiriciniz artık bir Bitcoin WiFi erişim noktası.",
   "success.body": "WiFi ağına bağlanın ve ödeme portalını görmek için herhangi bir web sitesini açın.",
   "credential.title": "Yönlendiricinin yeni root parolası",
-  "credential.warnSuccess": "Yönlendiricinizde root parolası yoktu, bu yüzden varsayılan ayarlandı. Değer burada YALNIZCA BİR KEZ gösterilir ve bu sayfayı kapatmadan veya yenilemeden önce bir kopyası bu makinedeki bir dosyaya (kiplem 600) da kaydedilir. Yönlendiricinin yönetim panosuna giriş yaptıktan sonra kendinizinkiyle değiştirin.",
+  "credential.warnSuccess": "Yönlendiricinizde root parolası yoktu, bu yüzden varsayılan ayarlandı. Değer burada YALNIZCA BİR KEZ gösterilir. Bu sayfayı kapatmadan veya yenilemeden önce kopyalayın — bu ekran değeri bir daha göstermez. Sihirbaz ayrıca bir kurtarma dosyası yazabildiyse yolu aşağıda belirtilir. Yönlendiricinin yönetim panosuna giriş yaptıktan sonra kendinizinkiyle değiştirin.",
   "credential.warnFailure": "Bu dağıtım, yönlendiricinin root parolası zaten ayarlandıktan SONRA başarısız oldu. Değer burada YALNIZCA BİR KEZ gösterilir ve bu sayfayı kapatmadan veya yenilemeden önce bir kopyası bu makinedeki bir dosyaya (kiplem 600) da kaydedilir — yönlendiriciye ulaşmak için buna ihtiyacınız olacak.",
   "credential.copy": "Kopyala",
   "credential.copyAria": "Root parolasını panoya kopyala",

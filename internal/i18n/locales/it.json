@@ -163,7 +163,7 @@
   "success.subtitle": "Il tuo router è ora un hotspot WiFi Bitcoin.",
   "success.body": "Collegati alla rete WiFi e apri un sito qualsiasi per vedere il portale di pagamento.",
   "credential.title": "La nuova password root del router",
-  "credential.warnSuccess": "Il tuo router non aveva una password root, quindi è stata impostata quella predefinita. Il valore è mostrato UNA SOLA VOLTA qui, e una copia viene anche salvata in un file su questa macchina (modo 600) prima che tu chiuda o ricarichi questa pagina. Cambiala con una tua dopo aver effettuato l'accesso alla board di amministrazione del router.",
+  "credential.warnSuccess": "Il tuo router non aveva una password root, quindi è stata impostata quella predefinita. Il valore è mostrato UNA SOLA VOLTA qui. Copialo prima di chiudere o ricaricare questa pagina — questa schermata non lo mostrerà più. Se la procedura è riuscita anche a scrivere un file di ripristino, il percorso è indicato sotto. Cambiala con una tua dopo aver effettuato l'accesso alla board di amministrazione del router.",
   "credential.warnFailure": "Questa distribuzione non è riuscita DOPO che la password root del router era già stata impostata. Il valore è mostrato UNA SOLA VOLTA qui, e una copia viene anche salvata in un file su questa macchina (modo 600) prima che tu chiuda o ricarichi questa pagina: ti servirà per raggiungere il router.",
   "credential.copy": "Copia",
   "credential.copyAria": "Copia la password root negli appunti",
