@@ -2063,9 +2063,12 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	// If files are absent (tollgate not yet installed), we skip gracefully.
 	job.setStep(9, "running", "")
 
-	// 8a: Write lightning_address to identities.json (owner identity).
+	// 8a: Write lightning_address to identities.json (owner identity). Recent
+	// backend defaults deliberately omit an owner placeholder, so create the
+	// identity when it does not exist rather than treating a fresh install as
+	// configured. This stays compatible with older images that still contain it.
 	lnCmd := "jq --arg la '" + req.LNURL + "' " +
-		"'(.public_identities[] | select(.name == \"owner\") | .lightning_address) = $la' " +
+		"'if any(.public_identities[]?; .name == \"owner\") then (.public_identities[] | select(.name == \"owner\") | .lightning_address) = $la else .public_identities += [{name:\"owner\", pubkey:\"not currently used\", lightning_address:$la}] end' " +
 		"/etc/tollgate/identities.json > /tmp/ident.tmp 2>&1 && " +
 		"mv /tmp/ident.tmp /etc/tollgate/identities.json && echo 'identities updated' || echo 'no identities'"
 	lnOut := sshRun(client, lnCmd)
