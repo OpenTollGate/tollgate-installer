@@ -210,6 +210,30 @@ troubleshooting table.
 | `/api/status/<id>` | GET | Poll deploy progress |
 | `/api/wifi-scan` | GET | Scan SSIDs (STA/repeater mode) |
 
+### Two devices that are not routers
+
+The wizard also carries two one-shot terminal commands for hardware the LAN scan
+can never find. They are dispatched from argv before the web server starts:
+
+```sh
+tollgate-installer flash-esp32  --list-ports
+tollgate-installer flash-esp32  --port /dev/ttyUSB0 --image ./tollgate-esp32.bin
+tollgate-installer setup-bitaxe --address 192.168.1.100 \
+    --pool stratum+tcp://public-pool.io:21496 --worker bc1q….tollgate
+```
+
+- **`flash-esp32`** writes a firmware image over USB serial with esptool — a real
+  flash. It offers only USB serial ports (filtered by USB vendor id on Linux),
+  **refuses** unless the detected chip is an ESP32 variant, and verifies the image
+  back off the device after writing.
+- **`setup-bitaxe`** writes the stratum pool and worker name into a Bitaxe over its
+  AxeOS HTTP API, then reads the device back to confirm the values landed. This is
+  configuration, not a flash: a Bitaxe (ESP32-S3 + BM1366) does not run OpenWrt and
+  has no TollGate firmware image.
+
+See [docs/esp32-and-bitaxe.md](docs/esp32-and-bitaxe.md) for the exact endpoints,
+field names and the firmware-shape problem between ESP-Miner versions.
+
 > **Note:** `install-and-test.sh` tries the `OpenTollGate` release source
 > first, and falls back to the `felixfelix-bot` fork only if the org release
 > has no asset for this platform yet.
