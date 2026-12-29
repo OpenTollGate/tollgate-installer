@@ -183,6 +183,12 @@ type Job struct {
 	// wallet/mints; the install succeeded and the money path will open). Rendered
 	// as an amber banner, never as an error. Guarded by mu.
 	Note string `json:"note,omitempty"`
+	// NoteTitle is the heading the pending view shows above Note. The pending
+	// state is reached for two different reasons — a merchant still loading its
+	// wallet, and a deploy that lost the TESTER's own connection — and the
+	// heading must say which. Empty means "the merchant is still starting",
+	// which is what every pre-existing pending path means. Guarded by mu.
+	NoteTitle string `json:"note_title,omitempty"`
 	// generatedPassword is set ONLY when the router had no root credential
 	// and none was supplied, so the deploy had to create one (see
 	// ensureRootCredential). It is served to the operator ONCE, on the first
@@ -323,7 +329,12 @@ func (j *Job) setGeneratedPassword(pw string) {
 	j.generatedPassword = pw
 	j.mu.Unlock()
 	j.addLog("Router had NO root password and none was supplied — the fixed default was set.")
-	j.addLog("ROOT PASSWORD: default — it is shown ONCE, on this deploy's final screen (success or failure), and a copy is saved to the credential file named above. Change it to your own at first login.")
+	// Deliberately NO claim that a copy is on disk: setCredentialFile is the
+	// only place that may say so, and it only runs when the write succeeded. An
+	// operator whose persist failed is the one most at risk (this line is what
+	// they read instead), so it must not send them to a file that does not
+	// exist.
+	j.addLog("ROOT PASSWORD: default — it is shown ONCE, on this deploy's final screen (success or failure). Copy it from there into your password manager NOW. Change it to your own at first login.")
 }
 
 // setCredentialFile records where the generated credential was persisted, and
@@ -1533,6 +1544,14 @@ type deployRequest struct {
 	DevSplit            *int   `json:"devSplit"` // advanced: % to dev fund (0-50); nil => defaultDevSplit
 	Margin              *int   `json:"margin"`   // advanced: operator markup % (0-100); nil => defaultMargin
 	Mint                string `json:"mint"`     // advanced: preferred Cashu mint URL
+	// AcceptedMints replaces the router's accepted_mints list when non-empty.
+	// An explicit list is the node schema UI's authority: a removed mint stays
+	// removed. Empty keeps the compiled defaults.
+	AcceptedMints []mintCfg `json:"accepted_mints,omitempty"`
+	// PricePerStep and StepSizeMS are the node schema payload. Nil keeps the
+	// compiled defaults.
+	PricePerStep *int `json:"price_per_step,omitempty"`
+	StepSizeMS   *int `json:"step_size_ms,omitempty"`
 	// TestMints is OPT-IN: when false/absent (the default for real customer
 	// deployments) the wizard configures ONLY the 7 production mints. When
 	// true it additionally appends the 2 testnut test mints, which fake
@@ -1632,6 +1651,8 @@ func handleDeploy(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, 400, "IP required")
 		return
 	}
+	// Repair the "router LAN stole the default route" shape before any download.
+	ensureNodeInternetForRouter(req.IP, "deploy")
 	if msg := validateDeployPasswords(req.AdminPassword, req.PrivateWiFiPassword); msg != "" {
 		writeError(w, r, 400, msg)
 		return
@@ -1746,12 +1767,15 @@ func handleStatus(w http.ResponseWriter, r *http.Request) {
 		Steps             []Step     `json:"steps"`
 		Log               []LogEntry `json:"log"`
 		Error             string     `json:"error,omitempty"`
+		Note              string     `json:"note,omitempty"`
+		NoteTitle         string     `json:"note_title,omitempty"`
 		GeneratedPassword string     `json:"generated_password,omitempty"`
 		CredentialFile    string     `json:"credential_file,omitempty"`
 		ProgressCurrent   int        `json:"progressCurrent"`
 		ProgressTotal     int        `json:"progressTotal"`
 		ProgressLabel     string     `json:"progressLabel,omitempty"`
-	}{job.IP, job.Status, job.Step, steps, job.Log, localizeMessage(r, job.Error), generatedPassword,
+	}{job.IP, job.Status, job.Step, steps, job.Log, localizeMessage(r, job.Error), localizeMessage(r, job.Note), localizeMessage(r, job.NoteTitle), generatedPassword,
+
 		job.credentialFile, job.progressCurrent, job.progressTotal, job.progressLabel}
 	job.mu.Unlock()
 
@@ -2076,6 +2100,7 @@ func Main() {
 	mux.HandleFunc("/api/identify", handleIdentify)
 	mux.HandleFunc("/api/recheck", handleRecheck)
 	mux.HandleFunc("/api/trust-host-key", handleTrustHostKey)
+	mux.HandleFunc("/api/set-root-password", handleSetRootPassword)
 	mux.HandleFunc("/api/wifi-scan", handleWifiScan)
 	mux.HandleFunc("/api/wifi-test", handleWifiTest)
 	mux.HandleFunc("/api/prestage", handlePreStage)

@@ -40,19 +40,23 @@ internal error — see log
 laptop-side package integrity check failed
 locked (unchanged)
 lost the router — SSH transport died
+no new password requested
 no wireless radio found
 not enough flash for tollgate-wrt
 nothing to stage
 opkg refused to downgrade tollgate-wrt
+password not set
 portal check inconclusive
 portal incomplete (no splash.html)
 portal not found (installed by package)
 portal present (no asset refs)
 resolving board
 root password not established
+root password set
 router connection failed
 router did not return
 router-side package integrity check failed
+setting the new root password
 sha256 verified
 skipped (already OpenWrt)
 skipped (no pre-stage requested)

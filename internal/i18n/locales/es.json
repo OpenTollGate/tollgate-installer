@@ -149,7 +149,7 @@
   "margin.hint": "Recargo del operador sobre el coste de los datos. Por defecto 21 %.",
   "mint.label": "Preferencia de mint Cashu",
   "mint.defaultOption": "8333.space (por defecto)",
-  "mint.hint": "Qué mint Cashu debe preferir el router para los pagos en ecash. Minibits retirado temporalmente (fallo de rotación de keyset DLEQ).",
+  "mint.hint": "Qué mint Cashu debe preferir el router para los pagos en ecash.",
   "forceflash.label": "Reflashear el firmware (BORRA la configuración del router; actualiza a la versión fijada de OpenWrt)",
   "forceflash.hintBefore": "Normalmente se omite si el router ya ejecuta OpenWrt. Actívalo para ejecutar",
   "forceflash.hintAfter": "sobre la versión fijada (p. ej. 24.10 → 25.12) y luego continuar el despliegue en el sistema limpio.",
@@ -164,7 +164,7 @@
   "success.subtitle": "Tu router es ahora un punto de acceso WiFi de Bitcoin.",
   "success.body": "Conéctate a la red WiFi y abre cualquier sitio web para ver el portal de pago.",
   "credential.title": "La nueva contraseña de root del router",
-  "credential.warnSuccess": "Tu router no tenía contraseña de root, así que se estableció la predeterminada. El valor se muestra AQUÍ UNA SOLA VEZ, y además se guarda una copia en un archivo de este equipo (modo 600) antes de que cierres o recargues esta página. Cámbiala por una tuya tras iniciar sesión en el panel de administración del router.",
+  "credential.warnSuccess": "Tu router no tenía contraseña de root, así que se estableció la predeterminada. El valor se muestra AQUÍ UNA SOLA VEZ. Cópialo antes de cerrar o recargar esta página; esta pantalla no volverá a mostrarlo. Si el asistente también consiguió escribir un archivo de recuperación, su ruta aparece abajo. Cámbiala por una tuya tras iniciar sesión en el panel de administración del router.",
   "credential.warnFailure": "Este despliegue falló DESPUÉS de que ya se hubiera establecido la contraseña de root del router. El valor se muestra AQUÍ UNA SOLA VEZ, y además se guarda una copia en un archivo de este equipo (modo 600) antes de que cierres o recargues esta página: la necesitarás para llegar al router.",
   "credential.copy": "Copiar",
   "credential.copyAria": "Copiar la contraseña de root al portapapeles",
@@ -222,8 +222,9 @@
   "jobError.initScriptMissing": "Falta el script de inicio de tollgate-wrt — la instalación del paquete falló",
   "jobError.noWifiDevice": "No se encontró ningún wifi-device en UCI — no se puede configurar el enlace STA",
   "jobError.imagePush": "no se pudo enviar la imagen de OpenWrt al router",
-  "cobrador.intro": "Cada TollGate tiene un Cobrador.",
-  "cobrador.infoLabel": "¿Qué es un Cobrador?",
-  "cobrador.infoBody": "La isla Cobrador es donde los operadores de TollGate se reúnen, se comparan y apilan SATs. Eres el Cobrador de esta puerta.",
-  "cobrador.success": "Bienvenido a casa, Cobrador."
+  "cobrador.intro": "Cada operador de TollGate es un c08r4d0r — un seudónimo compartido, de cobrador, español y portugués para «cobrador de peajes».",
+  "cobrador.infoLabel": "¿Qué es un c08r4d0r?",
+  "cobrador.infoBody": "c08r4d0r es un seudónimo compartido por los operadores de TollGate. Es leetspeak de cobrador, español y portugués para «cobrador de peajes».",
+  "cobrador.success": "Eres un c08r4d0r — bienvenido a TollGate.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

@@ -80,11 +80,12 @@ writer moves the hostname and the SSID, and the store still wins.
   hold). `TestPrivateSSIDCommandRefusesAValueItCannotQuote` pins both, including
   that the refusal still leaves the `&&` chain intact.
 
-`c08r4d0r` is a leetspeak spelling of **cobrador**, Spanish for the person who
-collects the toll/fare — the TollGate operator. A brand build can set another
-operator token with `--operator-token` or `TOLLGATE_OPERATOR_TOKEN` (for example
-`Archipelago`), and the admin schema can override it per router. The suffix is
-shared by the guest and private SSIDs and survives reinstalls.
+`c08r4d0r` is a shared pseudonym for TollGate operators — every operator is
+**a c08r4d0r**. It is leetspeak for **cobrador**, Spanish and Portuguese for
+“fee collector.” A brand build can set another operator token with
+`--operator-token` or `TOLLGATE_OPERATOR_TOKEN` (for example `Archipelago`), and
+the admin schema can override it per router (Settings → WiFi Names). The suffix
+is shared by the guest and private SSIDs and survives reinstalls.
 
 The prefix case is deliberate on both sides: the captive SSID keeps `TollGate-`
 (reseller-mode upstream discovery in the module matches `TollGate-*`

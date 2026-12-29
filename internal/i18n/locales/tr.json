@@ -149,7 +149,7 @@
   "margin.hint": "Operatörün veri maliyetinin üzerine eklediği kâr payı. Varsayılan %21.",
   "mint.label": "Cashu mint tercihi",
   "mint.defaultOption": "8333.space (varsayılan)",
-  "mint.hint": "Yönlendiricinin ecash ödemeleri için hangi Cashu mint'i tercih edeceği. Minibits geçici olarak kaldırıldı (DLEQ anahtar seti döndürme hatası).",
+  "mint.hint": "Yönlendiricinin ecash ödemeleri için hangi Cashu mint'i tercih edeceği.",
   "forceflash.label": "Ürün yazılımını zorla yeniden yaz (YÖNLENDİRİCİ yapılandırmasını SİLER; sabitlenmiş OpenWrt sürümüne yükseltir)",
   "forceflash.hintBefore": "Yönlendirici zaten OpenWrt çalıştırıyorsa genellikle atlanır. Çalıştırmak için etkinleştirin",
   "forceflash.hintAfter": "sabitlenmiş sürüme (ör. 24.10 → 25.12), sonra temiz sistemde dağıtıma devam edin.",
@@ -164,7 +164,7 @@
   "success.subtitle": "Yönlendiriciniz artık bir Bitcoin WiFi erişim noktası.",
   "success.body": "WiFi ağına bağlanın ve ödeme portalını görmek için herhangi bir web sitesini açın.",
   "credential.title": "Yönlendiricinin yeni root parolası",
-  "credential.warnSuccess": "Yönlendiricinizde root parolası yoktu, bu yüzden varsayılan ayarlandı. Değer burada YALNIZCA BİR KEZ gösterilir ve bu sayfayı kapatmadan veya yenilemeden önce bir kopyası bu makinedeki bir dosyaya (kiplem 600) da kaydedilir. Yönlendiricinin yönetim panosuna giriş yaptıktan sonra kendinizinkiyle değiştirin.",
+  "credential.warnSuccess": "Yönlendiricinizde root parolası yoktu, bu yüzden varsayılan ayarlandı. Değer burada YALNIZCA BİR KEZ gösterilir. Bu sayfayı kapatmadan veya yenilemeden önce kopyalayın — bu ekran değeri bir daha göstermez. Sihirbaz ayrıca bir kurtarma dosyası yazabildiyse yolu aşağıda belirtilir. Yönlendiricinin yönetim panosuna giriş yaptıktan sonra kendinizinkiyle değiştirin.",
   "credential.warnFailure": "Bu dağıtım, yönlendiricinin root parolası zaten ayarlandıktan SONRA başarısız oldu. Değer burada YALNIZCA BİR KEZ gösterilir ve bu sayfayı kapatmadan veya yenilemeden önce bir kopyası bu makinedeki bir dosyaya (kiplem 600) da kaydedilir — yönlendiriciye ulaşmak için buna ihtiyacınız olacak.",
   "credential.copy": "Kopyala",
   "credential.copyAria": "Root parolasını panoya kopyala",
@@ -222,8 +222,9 @@
   "jobError.initScriptMissing": "tollgate-wrt başlangıç betiği eksik — paket kurulumu başarısız oldu",
   "jobError.noWifiDevice": "UCI'da wifi-device bulunamadı — STA bağlantısı yapılandırılamıyor",
   "jobError.imagePush": "OpenWrt imajı yönlendiriciye gönderilemedi",
-  "cobrador.intro": "Her TollGate'in bir Cobrador'u vardır.",
-  "cobrador.infoLabel": "__KOBRADOR__ nedir?",
-  "cobrador.infoBody": "Cobrador Adası, TollGate operatörlerinin buluştuğu, eşleştiği ve SATs'yi yığınladığı yerdir. Siz bu kapının __KOBRADOR__'susunuz.",
-  "cobrador.success": "Evine hoş geldin, Cobrador."
+  "cobrador.intro": "Her TollGate operatörü bir c08r4d0r’dir — cobrador kelimesinden gelen, İspanyolca ve Portekizcede “ücret tahsildarı” anlamına gelen ortak bir takma ad.",
+  "cobrador.infoLabel": "c08r4d0r nedir?",
+  "cobrador.infoBody": "c08r4d0r, TollGate operatörleri için ortak bir takma addır. Cobrador kelimesinin leetspeak yazımıdır; İspanyolca ve Portekizcede “ücret tahsildarı” anlamına gelir.",
+  "cobrador.success": "Bir c08r4d0r’sin — TollGate’e hoş geldin.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

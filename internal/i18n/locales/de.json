@@ -149,7 +149,7 @@
   "margin.hint": "Aufschlag des Betreibers auf die Datenkosten. Standard 21 %.",
   "mint.label": "Cashu-Mint-Präferenz",
   "mint.defaultOption": "8333.space (Standard)",
-  "mint.hint": "Welchen Cashu-Mint der Router für Ecash-Zahlungen bevorzugen soll. Minibits vorübergehend entfernt (Fehler bei der DLEQ-Keyset-Rotation).",
+  "mint.hint": "Welchen Cashu-Mint der Router für Ecash-Zahlungen bevorzugen soll.",
   "forceflash.label": "Firmware erneut flashen (LÖSCHT die Router-Konfiguration; aktualisiert auf die festgelegte OpenWrt-Version)",
   "forceflash.hintBefore": "Wird normalerweise übersprungen, wenn der Router bereits OpenWrt ausführt. Aktivieren, um",
   "forceflash.hintAfter": "auf die festgelegte Version zu bringen (z. B. 24.10 → 25.12) und das Deployment dann auf dem sauberen System fortzusetzen.",
@@ -164,7 +164,7 @@
   "success.subtitle": "Dein Router ist jetzt ein Bitcoin-WLAN-Hotspot.",
   "success.body": "Verbinde dich mit dem WLAN-Netzwerk und öffne eine beliebige Website, um das Zahlungsportal zu sehen.",
   "credential.title": "Das neue Root-Passwort des Routers",
-  "credential.warnSuccess": "Dein Router hatte kein Root-Passwort, daher wurde der Standard gesetzt. Der Wert wird hier EINMAL angezeigt, und eine Kopie wird zusätzlich in einer Datei auf diesem Rechner gespeichert (Modus 600), bevor du diese Seite schließt oder neu lädst. Ändere es nach der Anmeldung am Admin-Board des Routers in ein eigenes.",
+  "credential.warnSuccess": "Dein Router hatte kein Root-Passwort, daher wurde der Standard gesetzt. Der Wert wird hier EINMAL angezeigt. Kopiere ihn, bevor du diese Seite schließt oder neu lädst — dieser Bildschirm zeigt ihn nicht noch einmal. Falls der Assistent zusätzlich eine Wiederherstellungsdatei schreiben konnte, wird deren Pfad unten genannt. Ändere es nach der Anmeldung am Admin-Board des Routers in ein eigenes.",
   "credential.warnFailure": "Dieses Deployment ist fehlgeschlagen, NACHDEM das Root-Passwort des Routers bereits gesetzt wurde. Der Wert wird hier EINMAL angezeigt, und eine Kopie wird zusätzlich in einer Datei auf diesem Rechner gespeichert (Modus 600), bevor du diese Seite schließt oder neu lädst – du brauchst ihn, um den Router zu erreichen.",
   "credential.copy": "Kopieren",
   "credential.copyAria": "Root-Passwort in die Zwischenablage kopieren",
@@ -222,8 +222,9 @@
   "jobError.initScriptMissing": "tollgate-wrt-Init-Skript fehlt — Paketinstallation fehlgeschlagen",
   "jobError.noWifiDevice": "Kein wifi-device in UCI gefunden — STA-Uplink kann nicht konfiguriert werden",
   "jobError.imagePush": "OpenWrt-Image konnte nicht auf den Router übertragen werden",
-  "cobrador.intro": "Jedes TollGate hat einen Cobrador.",
-  "cobrador.infoLabel": "Was ist ein Cobrador?",
-  "cobrador.infoBody": "Auf der Insel Cobrador treffen sich TollGate-Betreiber, treffen sich miteinander und stapeln SATs. Du bist der Cobrador dieses Tores.",
-  "cobrador.success": "Willkommen zu Hause, Cobrador."
+  "cobrador.intro": "Jeder TollGate-Betreiber ist ein c08r4d0r — ein gemeinsames Pseudonym, von cobrador, Spanisch und Portugiesisch für „Gebühreneinnehmer“.",
+  "cobrador.infoLabel": "Was ist ein c08r4d0r?",
+  "cobrador.infoBody": "c08r4d0r ist ein gemeinsames Pseudonym für TollGate-Betreiber. Es ist Leetspeak für cobrador, Spanisch und Portugiesisch für „Gebühreneinnehmer“.",
+  "cobrador.success": "Du bist ein c08r4d0r — willkommen bei TollGate.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

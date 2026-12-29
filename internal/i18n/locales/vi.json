@@ -149,7 +149,7 @@
   "margin.hint": "Mức tăng giá của người vận hành trên chi phí dữ liệu. Mặc định 21%.",
   "mint.label": "Tùy chọn Cashu mint",
   "mint.defaultOption": "8333.space (mặc định)",
-  "mint.hint": "Bộ định tuyến nên ưu tiên Cashu mint nào cho thanh toán ecash. Minibits tạm thời bị gỡ (lỗi luân chuyển keyset DLEQ).",
+  "mint.hint": "Bộ định tuyến nên ưu tiên Cashu mint nào cho thanh toán ecash.",
   "forceflash.label": "Buộc ghi lại firmware (XÓA cấu hình bộ định tuyến; nâng cấp lên bản OpenWrt được ghim)",
   "forceflash.hintBefore": "Thường được bỏ qua khi bộ định tuyến đã chạy OpenWrt. Bật để chạy",
   "forceflash.hintAfter": "lên bản được ghim (ví dụ 24.10 → 25.12), rồi tiếp tục triển khai trên hệ thống sạch.",
@@ -164,7 +164,7 @@
   "success.subtitle": "Bộ định tuyến của bạn giờ là một điểm phát WiFi Bitcoin.",
   "success.body": "Kết nối với mạng WiFi và mở bất kỳ trang web nào để thấy cổng thanh toán.",
   "credential.title": "Mật khẩu root mới của bộ định tuyến",
-  "credential.warnSuccess": "Bộ định tuyến của bạn không có mật khẩu root, nên đã đặt mật khẩu mặc định. Giá trị chỉ hiển thị MỘT LẦN tại đây, và một bản sao cũng được lưu vào tệp trên máy này (chế độ 600) trước khi bạn đóng hoặc tải lại trang này. Hãy đổi thành mật khẩu của riêng bạn sau khi đăng nhập bảng quản trị bộ định tuyến.",
+  "credential.warnSuccess": "Bộ định tuyến của bạn không có mật khẩu root, nên đã đặt mật khẩu mặc định. Giá trị chỉ hiển thị MỘT LẦN tại đây. Hãy sao chép trước khi đóng hoặc tải lại trang này — màn hình này sẽ không hiển thị lại. Nếu trình hướng dẫn cũng ghi được tệp khôi phục, đường dẫn sẽ được nêu bên dưới. Hãy đổi thành mật khẩu của riêng bạn sau khi đăng nhập bảng quản trị bộ định tuyến.",
   "credential.warnFailure": "Lần triển khai này thất bại SAU KHI mật khẩu root của bộ định tuyến đã được đặt. Giá trị chỉ hiển thị MỘT LẦN tại đây, và một bản sao cũng được lưu vào tệp trên máy này (chế độ 600) trước khi bạn đóng hoặc tải lại trang này — bạn sẽ cần nó để tiếp cận bộ định tuyến.",
   "credential.copy": "Sao chép",
   "credential.copyAria": "Sao chép mật khẩu root vào clipboard",
@@ -222,8 +222,9 @@
   "jobError.initScriptMissing": "Thiếu script khởi động tollgate-wrt — cài đặt gói thất bại",
   "jobError.noWifiDevice": "Không tìm thấy wifi-device nào trong UCI — không thể cấu hình uplink STA",
   "jobError.imagePush": "không thể đẩy ảnh OpenWrt lên router",
-  "cobrador.intro": "Mỗi Cổng thu phí đều có Cobrador.",
-  "cobrador.infoLabel": "Cobrador là gì?",
-  "cobrador.infoBody": "Cobrador Đảo là nơi các nhà khai thác TollGate gặp nhau, ngang hàng và xếp chồng SATs. Bạn là Cobrador của cánh cổng này.",
-  "cobrador.success": "Chào mừng về nhà, Cobrador."
+  "cobrador.intro": "Mỗi nhà khai thác TollGate là một c08r4d0r — bút danh chung, từ cobrador, tiếng Tây Ban Nha và Bồ Đào Nha nghĩa là “người thu phí”.",
+  "cobrador.infoLabel": "c08r4d0r là gì?",
+  "cobrador.infoBody": "c08r4d0r là bút danh chung của các nhà khai thác TollGate. Đây là cách viết leetspeak của cobrador, tiếng Tây Ban Nha và Bồ Đào Nha nghĩa là “người thu phí”.",
+  "cobrador.success": "Bạn là một c08r4d0r — chào mừng đến với TollGate.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

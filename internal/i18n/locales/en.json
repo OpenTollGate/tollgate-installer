@@ -150,7 +150,7 @@
   "margin.hint": "Operator markup added on top of data costs. Default 21%.",
   "mint.label": "Cashu mint preference",
   "mint.defaultOption": "8333.space (default)",
-  "mint.hint": "Which Cashu mint the router should prefer for ecash payments. Minibits temporarily removed (DLEQ keyset rotation bug).",
+  "mint.hint": "Which Cashu mint the router should prefer for ecash payments.",
   "forceflash.label": "Force reflash firmware (ERASES router config; upgrades to the pinned OpenWrt release)",
   "forceflash.hintBefore": "Normally skipped when the router already runs OpenWrt. Enable to run",
   "forceflash.hintAfter": "onto the pinned release (e.g. 24.10 → 25.12), then continue the deploy on the clean system.",
@@ -165,7 +165,7 @@
   "success.subtitle": "Your router is now a Bitcoin WiFi hotspot.",
   "success.body": "Connect to the WiFi network and open any website to see the payment portal.",
   "credential.title": "The router's new root password",
-  "credential.warnSuccess": "Your router had no root password, so it was set to the default. The value is shown ONCE here, and a copy is also saved to a file on this machine (mode 600) before you close or reload this page. Change it to your own after you log in to the router's admin board.",
+  "credential.warnSuccess": "Your router had no root password, so it was set to the default. The value is shown ONCE here. Copy it before you close or reload this page — this screen will not show it again. If the wizard also managed to write a recovery file, its path is named below. Change it to your own after you log in to the router's admin board.",
   "credential.warnFailure": "This deploy failed AFTER the router's root password had already been set. The value is shown ONCE here, and a copy is also saved to a file on this machine (mode 600) before you close or reload this page — you will need it to reach the router.",
   "credential.copy": "Copy",
   "credential.copyAria": "Copy root password to clipboard",
@@ -223,8 +223,9 @@
   "jobError.initScriptMissing": "tollgate-wrt init script missing — package install failed",
   "jobError.noWifiDevice": "No wifi-device found in UCI — cannot configure STA uplink",
   "jobError.imagePush": "failed to push OpenWrt image to router",
-  "cobrador.intro": "Every TollGate has a Cobrador.",
-  "cobrador.infoLabel": "What is a Cobrador?",
-  "cobrador.infoBody": "Cobrador Island is where TollGate operators meet, peer, and stack SATs. You’re the Cobrador of this gate.",
-  "cobrador.success": "Welcome home, Cobrador."
+  "cobrador.intro": "Every TollGate operator is a c08r4d0r — a shared pseudonym, from cobrador, Spanish and Portuguese for “fee collector.”",
+  "cobrador.infoLabel": "What is a c08r4d0r?",
+  "cobrador.infoBody": "c08r4d0r is a shared pseudonym for TollGate operators. It’s leetspeak for cobrador, Spanish and Portuguese for “fee collector.”",
+  "cobrador.success": "You’re a c08r4d0r — welcome to TollGate.",
+  "error.rootPasswordInvalid": "new_password must be 8-63 characters with no newlines or NUL"
 }

@@ -210,15 +210,44 @@ const (
 
 // credentialFilePath returns the recovery-log path, or "" when it cannot be
 // determined (no override and no home directory).
+//
+// An override is INTERPRETED, not taken verbatim: a value of `~/.creds` (or any
+// relative path) used to be MkdirAll'ed as-is, which created a literal `~`
+// directory inside whatever the process's CWD happened to be — the credential
+// then landed somewhere the operator never looks, while the log told them it was
+// saved "to ~/.creds". A leading `~/` is expanded against the home directory and
+// anything else relative is resolved against the CWD, so the path named in the
+// log is always the path on disk.
 func credentialFilePath() string {
 	if p := strings.TrimSpace(os.Getenv(credentialFileEnv)); p != "" {
-		return p
+		return absoluteCredentialPath(p)
 	}
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return ""
 	}
 	return filepath.Join(home, defaultCredentialFile)
+}
+
+// absoluteCredentialPath expands a leading `~` and resolves a relative override
+// against the working directory, so a write never lands in a surprising place.
+// It returns the value unchanged when it is already absolute and `~`-free.
+func absoluteCredentialPath(p string) string {
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			p = filepath.Join(home, strings.TrimPrefix(strings.TrimPrefix(p, "~"), "/"))
+		} else {
+			return ""
+		}
+	}
+	if filepath.IsAbs(p) {
+		return p
+	}
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return ""
+	}
+	return abs
 }
 
 // persistRootCredential appends a generated root credential to the operator's
@@ -261,11 +290,17 @@ func persistRootCredential(ip, password string) (string, error) {
 		return "", err
 	}
 	// The credential must outlive a crash the instant after it is applied.
-	if err := f.Sync(); err != nil {
+	if err := syncCredentialFile(f); err != nil {
 		return "", err
 	}
 	return path, nil
 }
+
+// syncCredentialFile flushes the recovery log to stable storage. It is a var so
+// the flush is OBSERVABLE: the "survives a crash the instant after it is
+// applied" guarantee is load-bearing, and an untested fsync is a claim, not a
+// guarantee (deleting this block used to leave the whole suite green).
+var syncCredentialFile = func(f *os.File) error { return f.Sync() }
 
 // ensureRootCredential makes sure the router is never left without a root
 // credential and returns the password later deploy steps must reconnect with.
@@ -374,8 +409,17 @@ func finalizeRootCredential(job *Job, run routerRun, prove routerAuthProof) bool
 	// add a second "running" marker for step 4 (TestDeployStepIndexGuard).
 	if !applyRootPassword(job, run, prove, pw, "generated") {
 		// The value was persisted before it was ever used (step 4), so this
-		// deployment is recoverable by hand even though it is not complete.
-		job.addLog("The generated root credential could NOT be applied — take it from the credential file named above and set it on the router by hand.")
+		// deployment is recoverable by hand even though it is not complete —
+		// but only if the write actually landed, so only name the file when
+		// there is one (a failed persist leaves job.credentialFile empty).
+		job.mu.Lock()
+		credFile := job.credentialFile
+		job.mu.Unlock()
+		if credFile != "" {
+			job.addLog("The generated root credential could NOT be applied — take it from " + credFile + " and set it on the router by hand.")
+		} else {
+			job.addLog("The generated root credential could NOT be applied — no recovery file was written, so take the value from the one-time screen and set it on the router by hand.")
+		}
 		return false
 	}
 	job.setGeneratedPassword(pw)
@@ -449,9 +493,11 @@ type mintCfg struct {
 	MinPurchaseSteps        int    `json:"min_purchase_steps"`
 }
 
-// prodMintJSONTemplate is the 7 production mints every real deployment gets.
-const prodMintJSONTemplate = `{"url":"https://mint.coinos.io","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
-    {"url":"https://mint.minibits.cash/Bitcoin","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
+// prodMintJSONTemplate is the 6 production mints every real deployment gets.
+// Coinos (https://mint.coinos.io) was removed when its Cashu mint began winding
+// down: /v1/info disables NUT-04/NUT-05 and quote creation returns HTTP 400
+// "This mint is closing. Deposits and Lightning withdrawals are off."
+const prodMintJSONTemplate = `{"url":"https://mint.minibits.cash/Bitcoin","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.lnserver.com","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.macadamia.cash","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
     {"url":"https://mint.westernbtc.com","min_balance":64,"balance_tolerance_percent":10,"payout_interval_seconds":60,"min_payout_amount":128,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0},
@@ -465,7 +511,7 @@ const testMintJSONTemplate = `{"url":"https://nofee.testnut.cashu.space","min_ba
     {"url":"https://testnut.cashu.space","min_balance":0,"balance_tolerance_percent":0,"payout_interval_seconds":999999,"min_payout_amount":999999,"price_per_step":1,"price_unit":"sats","min_purchase_steps":0}`
 
 // defaultMintsJSON returns the accepted_mints JSON array the wizard writes
-// to the router's /etc/tollgate/config.json. ALWAYS the 7 production mints;
+// to the router's /etc/tollgate/config.json. ALWAYS the 6 production mints;
 // the 2 testnut test mints (fake Lightning, E2E purchase testing only) are
 // appended ONLY when includeTestnut is true — test mints are strictly
 // opt-in, real customer deployments never get them by default.
@@ -538,13 +584,57 @@ func configJqFilter() string {
 // configJqCmd builds the full router-side command that rewrites
 // /etc/tollgate/config.json. Host-computed values ($m/$of/$df/$dm) cross as
 // jq --argjson; the operator mint crosses as a single-quoted jq --arg.
-func configJqCmd(margin int, ownerFactor, devFactor, mint string, includeTestnut bool) string {
-	return "jq --argjson m " + strconv.Itoa(margin) + " " +
+// configJqReplaceFilter replaces accepted_mints with the payload list.
+//
+// The merge filter above is right for an operator adding a preferred mint to
+// the shipped set. It is wrong when the node's schema UI is the authority: a
+// removed mint must stay removed, which is why an explicit accepted_mints
+// payload selects this filter instead.
+func configJqReplaceFilter() string {
+	return ".margin=$m | " +
+		"(.profit_share[] | select(.identity == \"owner\") | .factor) = $of | " +
+		"(.profit_share[] | select(.identity == \"developer\") | .factor) = $df | " +
+		".accepted_mints = $dm"
+}
+
+// configJqCmd builds the full router-side command that rewrites
+// /etc/tollgate/config.json. Host-computed values cross as jq --argjson; the
+// single operator mint crosses as a single-quoted jq --arg.
+//
+// accepted, when non-empty, REPLACES the mint list (add/remove authority).
+// stepSizeMS and pricePerStep are the node schema payload; nil/zero keeps the
+// compiled defaults.
+func configJqCmd(
+	margin int,
+	ownerFactor, devFactor, mint string,
+	includeTestnut bool,
+	accepted []mintCfg,
+	stepSizeMS int,
+	pricePerStep *int,
+) string {
+	dm := defaultMintsJSON(includeTestnut)
+	filter := configJqFilter()
+	if len(accepted) > 0 {
+		if b, err := json.Marshal(accepted); err == nil {
+			dm = string(b)
+		}
+		filter = configJqReplaceFilter()
+	}
+	filter += " | .metric=\"milliseconds\" | .step_size=$ss"
+	if pricePerStep != nil {
+		filter += " | .accepted_mints |= map(.price_per_step=$pp)"
+	}
+	cmd := "jq --argjson m " + strconv.Itoa(margin) + " " +
 		"--argjson of " + ownerFactor + " " +
 		"--argjson df " + devFactor + " " +
-		"--argjson dm '" + defaultMintsJSON(includeTestnut) + "' " +
-		"--arg mu " + shellQuoteSingle(mint) + " " +
-		"'" + configJqFilter() + "' " +
+		"--argjson ss " + strconv.Itoa(stepSizeMS) + " " +
+		"--argjson dm " + shellQuoteSingle(dm) + " " +
+		"--arg mu " + shellQuoteSingle(mint) + " "
+	if pricePerStep != nil {
+		cmd += "--argjson pp " + strconv.Itoa(*pricePerStep) + " "
+	}
+	return cmd +
+		"'" + filter + "' " +
 		"/etc/tollgate/config.json > /tmp/cfg.tmp 2>&1 && " +
 		"mv /tmp/cfg.tmp /etc/tollgate/config.json && echo 'config updated' || echo 'no config'"
 }
@@ -639,6 +729,18 @@ code_norm() {
 # already in the field under the new spelling adopts the SAME code, while the
 # bare TollGate-<code> form (every router deployed before the bang) keeps
 # working. The suffix logic (everything after the first '-') is unchanged.
+#
+# The case rule below lists the re-brand's machine-name prefix as a LITERAL.
+# That is a declared, path-scoped exemption from the rebrand gutter — NOT a
+# silent one. Read it before changing this line:
+#   tests/shell/test-rebrand-literal-gutter.sh  (header: "the one documented,
+#   path-scoped, line-scoped exemption")
+# In short: recognizing a name the re-brand's own writer ships is the whole
+# point of adoption here, and resolving it GENERICALLY needs a brand input this
+# repo does not have yet (the module's code_from_name reads one; this wizard
+# hardcodes its prefixes and reads no brand file). Adding that input is a
+# behavioural change to the adoption path, which the gutter's exemption retires
+# together with this line once it lands.
 code_from_name() {
     p=$(trim_ws "${1%%-*}" | tr 'A-Z' 'a-z')
     p=${p#\!}
@@ -922,9 +1024,24 @@ func brandingCommands(id deviceIdentity, routerIP string) []string {
 		"uci -q set network.lan.domain='lan'",
 		// NoDogSplash config
 		"uci -q set nodogsplash.@nodogsplash[0].gatewayname='" + id.SSID + "'",
-		// Rebrand gateway domain to tollgate.lan so the captive portal serves
-		// on tollgate.lan (DNS already resolves it).
-		"uci -q set nodogsplash.@nodogsplash[0].gatewaydomainname='tollgate.lan'",
+		// `gatewaydomainname` is deliberately NOT set here — and must never be
+		// set again. nodogsplash 5.0.2 redirects every splash request carrying a
+		// `redir` parameter back to the splash when this option is configured,
+		// so an unauthenticated client loops forever: the browser aborts with
+		// ERR_TOO_MANY_REDIRECTS and the customer never reaches the payment
+		// page (tollgate-module-basic-go issue #428). The module's uci-defaults
+		// (99-tollgate-setup → setup_nodogsplash) therefore not only leaves it
+		// unset but actively DELETES it on upgrade — and the installer runs
+		// AFTER those uci-defaults, so a `set` here silently re-armed the loop
+		// on every single deploy. The friendly name keeps working without it:
+		// dnsmasq serves the system hostname in the `lan` zone, which is why
+		// the dnsmasq domain/local options are set above. The old line was also
+		// un-branded — it hardcoded 'tollgate.lan', a hostname that does not
+		// exist under a whitelabel brand whose router is <brand>-<code>.lan.
+		// Guarded by TestBrandingCommandsNeverSetGatewayDomainName.
+		// The installer does NOT delete it either: the module owns the repair
+		// path, and a second writer for one key is the bug class this change
+		// set is about.
 		"uci -q set nodogsplash.@nodogsplash[0].enabled='1'",
 		"uci -q set nodogsplash.@nodogsplash[0].clientid='mac'",
 		// Customer-journey ports: the captive check, the portal, the backend
@@ -1041,6 +1158,25 @@ func runDeployment(job *Job, req deployRequest) {
 	// that nil and panicked the whole installer (BLOCK 2 of the #52 review).
 	defer func() { closeSSHClient(client) }()
 
+	// Tester-side uplink, read BEFORE anything changes on the router (card
+	// t_27e348b5). A deploy reconfigures the router's wireless mid-run, so a
+	// machine driving it over wifi can be dropped by the very step meant to
+	// succeed. This snapshot is what lets a later transport loss be judged
+	// correctly instead of blamed on the router. Read before the first SSH
+	// command so it describes the path the deploy actually started on.
+	uplinkBefore := testerUplinkNow()
+	if uplinkBefore.Kind == uplinkKindWifi {
+		job.addLog("This machine reaches the router over wifi (" + describeUplinkState(uplinkBefore) +
+			"). The deploy reconfigures the router's wireless mid-run, so it may drop THIS machine's association; a loss of your own connection will be reported as such, not as an install failure.")
+	}
+	// rejoin holds the SSIDs a dropped tester can rejoin, filled in as soon as
+	// the deploy resolves the router's device identity (step 7).
+	rejoin := rejoinTargets{}
+	// installRan records whether the deploy changed anything on the router, so a
+	// tester-side loss at step 0 does not offer a Re-check for an install that
+	// never began.
+	installRan := false
+
 	// Step 0: Verify SSH
 	job.setStep(0, "running", "")
 	fwOut := sshRun(client, "cat /etc/openwrt_release 2>/dev/null || cat /etc/openwrt_version 2>/dev/null || echo 'not openwrt'")
@@ -1084,7 +1220,7 @@ func runDeployment(job *Job, req deployRequest) {
 		// form and fail the job with the reason instead of spinning.
 		board, boardErr := sshRunE(client, "cat /tmp/sysinfo/board_name 2>/dev/null")
 		if boardErr != nil {
-			failTransportLost(job, 0, req.IP, boardErr)
+			handleTransportLoss(job, 0, req.IP, boardErr, uplinkBefore, installRan, rejoin)
 			return
 		}
 		glModel = glModelFromBoard(board)
@@ -1635,6 +1771,11 @@ func runDeployment(job *Job, req deployRequest) {
 		}
 		installOut := sshRun(client, installCmd)
 		job.addLog("Package installed (" + pkgMgr + "): " + truncate(installOut, 100))
+		// The install command has now run, so the router's state has changed.
+		// A tester-side loss from here on must offer Re-check, not "nothing was
+		// installed". (The re-acquire block below is the existing recovery for
+		// this step's own network restart.)
+		installRan = true
 		// The package postinst runs `/etc/init.d/network restart` on the router we
 		// are driving (packaging/Makefile): 99-tollgate-setup derives
 		// network.private (lan/24 ±1) and moves the wired port onto br-private, so
@@ -1832,6 +1973,12 @@ func runDeployment(job *Job, req deployRequest) {
 	} else {
 		job.addLog("Device code " + id.Code + " (" + id.Source + "): hostname=" + id.Hostname + ", captive SSID=" + id.SSID + ", private SSID=" + id.PrivateSSID)
 	}
+	// From here on the deploy knows the names a dropped tester must rejoin, so a
+	// later tester-side loss can tell the operator WHICH SSID to join instead of
+	// describing it. Both are written on the router by brandingCommands below.
+	if id.SSID != "" || id.PrivateSSID != "" {
+		rejoin = rejoinTargets{Captive: id.SSID, Private: id.PrivateSSID}
+	}
 
 	// Get router LAN IP first (needed for DNS entries). netifd stores
 	// network.lan.ipaddr as "192.168.1.1/24" on current OpenWrt, so the value
@@ -1937,13 +2084,23 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	//   7 production mints always;
 	//   2 testnut zero-fee test mints ONLY when the deploy payload opts in
 	//   (req.TestMints — E2E purchase testing, never a real customer default).
-	// Does NOT strip minibits (DLEQ keyset rotation bug fixed in gonuts v0.11.1).
+	// No mint is filtered out here, or anywhere: the mint set this wizard
+	// writes is exactly the compile-time constants in defaultMintsJSON. A mint
+	// is removed by editing that set, never by a pattern on the router.
 	devSplit, margin := req.resolvedAdvanced()
 	devSplit = clamp(devSplit, 0, 50)
 	margin = clamp(margin, 0, 100)
 	ownerFactor := strconv.FormatFloat(1.0-float64(devSplit)/100.0, 'f', 4, 64)
 	devFactor := strconv.FormatFloat(float64(devSplit)/100.0, 'f', 4, 64)
-	cfgCmd := configJqCmd(margin, ownerFactor, devFactor, req.Mint, req.TestMints)
+	stepSizeMS := 60_000
+	if req.StepSizeMS != nil && *req.StepSizeMS >= 60_000 {
+		stepSizeMS = *req.StepSizeMS
+	}
+	pricePerStep := req.PricePerStep
+	if pricePerStep != nil && *pricePerStep < 1 {
+		pricePerStep = nil
+	}
+	cfgCmd := configJqCmd(margin, ownerFactor, devFactor, req.Mint, req.TestMints, req.AcceptedMints, stepSizeMS, pricePerStep)
 	cfgOut := sshRun(client, cfgCmd)
 
 	if strings.Contains(lnOut, "identities updated") {
@@ -1951,7 +2108,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	}
 	if strings.Contains(cfgOut, "config updated") {
 		job.addLog("config.json: margin=" + strconv.Itoa(margin) + "%, devSplit=" + strconv.Itoa(devSplit) + "% (profit_share updated)")
-		mintsLog := "config.json: mints configured (coinos, minibits, lnserver, macadamia, westernbtc, kashu, cubabitcoin)"
+		mintsLog := "config.json: mints configured (minibits, lnserver, macadamia, westernbtc, kashu, cubabitcoin)"
 		if req.TestMints {
 			mintsLog += " + testnut x2 (E2E test mints — opt-in)"
 		}
@@ -2010,7 +2167,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	// and the health gate run. Without this the deploy blamed the router for a
 	// failure it caused itself, then told the operator to go find it by hand.
 	if nc, err := ensureTransportAfterRestart(job, client, req.IP, req.Password); err != nil {
-		failTransportLost(job, 10, req.IP, err)
+		handleTransportLoss(job, 10, req.IP, err, uplinkBefore, installRan, rejoin)
 		return
 	} else {
 		client = nc
@@ -2073,7 +2230,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	// sshTransportAlive.
 	if err := sshTransportAlive(client); err != nil {
 		job.addLog("Lost the SSH transport to the router before the health check: " + err.Error())
-		failTransportLost(job, 11, req.IP, err)
+		handleTransportLoss(job, 11, req.IP, err, uplinkBefore, installRan, rejoin)
 		return
 	}
 	// Phase 1 — wait for the advertisement (the merchant is up): ~2 min at 3 s.
@@ -2081,7 +2238,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 		time.Sleep(3 * time.Second)
 		if err := sshTransportAlive(client); err != nil {
 			job.addLog(fmt.Sprintf("Health check attempt %d/%d: SSH TRANSPORT LOST — %v", attempt, healthAttempts, err))
-			failTransportLost(job, 11, req.IP, err)
+			handleTransportLoss(job, 11, req.IP, err, uplinkBefore, installRan, rejoin)
 			return
 		}
 		listening, healthBody = tollgateHealthProbe(client)
@@ -2111,7 +2268,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 			time.Sleep(8 * time.Second)
 			if err := sshTransportAlive(client); err != nil {
 				job.addLog(fmt.Sprintf("Merchant-starting wait %d/%d: SSH TRANSPORT LOST — %v", attempt, startingAttempts, err))
-				failTransportLost(job, 11, req.IP, err)
+				handleTransportLoss(job, 11, req.IP, err, uplinkBefore, installRan, rejoin)
 				return
 			}
 			listening, healthBody = tollgateHealthProbe(client)
@@ -2160,6 +2317,13 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 					"reachable mints and re-run, or check the router's uplink.\n" + diag
 			}
 		default: // "fail" — a merchant never once seen starting, with a live API, is a real crash-loop.
+			// This is the ROUTER-UNHEALTHY verdict, and it is only reachable
+			// while the SSH session is alive: every dead-session path above
+			// leaves through handleTransportLoss first. So the installer can
+			// state the difference the operator actually cares about — "the
+			// router is up and we talked to it, its money path is broken"
+			// rather than "we could not reach the router at all" — and it never
+			// reports a network loss as an install failure.
 			diag := tollgateDiagnostics(client, listening, healthBody)
 			job.addLog("Health check FAILED. Diagnostics:\n" + diag)
 			// Roll back wireless config so the router's radios are usable for
@@ -3262,47 +3426,65 @@ func reconnectSSH(ip, password string, attempts int, delay time.Duration) *ssh.C
 	return nil
 }
 
-// glModelFromBoard normalizes an OpenWrt board_name into a glModelMap key.
-// OpenWrt reports a router's board as "vendor,model" (e.g. "glinet,gl-mt6000"
-// or "comfast,cf-wr632ax"), while glModelMap is keyed by the bare lowercase
-// model ("gl-mt6000", "cf-wr632ax"). Returns "" for an empty board or for any
-// model glModelMap does not carry, so callers never guess an image.
+// glModelFromBoard normalizes an OpenWrt board_name into an image-table key.
 //
-// The guard is the TABLE, not a "gl-" prefix. It used to be
-// `strings.HasPrefix(board, "gl-")`, which meant a GL.iNet-shaped board name
-// from a router we have no image for (or from a foreign device that happens to
-// begin with "gl-") was handed back as flashable and only stopped later, at the
-// glModelMap lookup. Resolving the model segment against glModelMap here makes
-// the table the single source of truth and keeps the guard self-maintaining:
-// adding a row is what makes a device flashable, and an unknown board — however
-// it is spelled — still yields "".
+// OpenWrt reports boards as "vendor,model" ("glinet,gl-mt6000",
+// "dlink,covr-x1860-a1"), while the table is keyed by the OpenWrt image name
+// without the release prefix ("gl-mt6000", "dlink_covr-x1860-a1"). GL.iNet
+// keeps the bare model because that is what the table has always used; every
+// other vendor keeps the "<vendor>_<model>" form, because the vendor is part of
+// the image name and dropping it would let two vendors' identical model names
+// collide.
+//
+// Resolution is decided by the TABLE, not by a name pattern: a candidate is
+// returned only if it is a real row. That keeps glModelMap the single source of
+// truth — adding a device is one table row and needs no parser change — and it
+// means an unknown board can never be handed back as if it were flashable.
+//
+// Returns "" when the board resolves to no row, so callers never guess an image.
+// This is deliberately NOT "GL.iNet only": the wizard flashes any board the
+// release matrix carries, and refusing a non-GL board here is exactly what made
+// the COVR-X1860 unfashable (TARGETS.md §2 — a published asset with no table
+// row is invisible to the operator).
+
 func glModelFromBoard(board string) string {
 	board = strings.ToLower(strings.TrimSpace(board))
 	if board == "" {
 		return ""
 	}
-	// Take the model segment after the vendor comma (glinet,gl-mt6000 → gl-mt6000,
-	// comfast,cf-wr632ax → cf-wr632ax).
+	// OpenWrt's own spelling: "vendor,model".
 	if i := strings.LastIndex(board, ","); i >= 0 {
-		board = strings.TrimSpace(board[i+1:])
+		vendor := strings.TrimSpace(board[:i])
+		model := strings.TrimSpace(board[i+1:])
+		if vendor == "" || model == "" {
+			return ""
+		}
+		// GL.iNet keys are the bare model; other vendors keep the vendor
+		// because it is part of the OpenWrt image name.
+		for _, candidate := range []string{model, vendor + "_" + model} {
+			if _, ok := glModelMap[candidate]; ok {
+				return candidate
+			}
+		}
+
+		return ""
 	}
-	// Stock GL.iNet firmware reports the same identity with an UNDERSCORE
-	// (glinet_gl-mt6000): no comma, and the whole string does not start with
-	// "gl-". Flashing vanilla OpenWrt onto a ROUTER STILL ON STOCK FIRMWARE is
-	// a first-class use case (the clean-slate button), so accept that spelling
-	// too — by retrying the segment after the last "_" against the table, so a
-	// foreign board name can never be mistaken for one.
-	if _, ok := glModelMap[board]; !ok {
-		if i := strings.LastIndex(board, "_"); i >= 0 {
-			if model := strings.TrimSpace(board[i+1:]); model != "" {
-				board = model
+	// No comma: either a table key verbatim ("dlink_covr-x1860-a1"), or stock
+	// GL.iNet firmware's underscore spelling ("glinet_gl-mt6000"). Clean-slating
+	// a router still on stock firmware is the whole point of that button, so the
+	// underscore form resolves too — but only to a real row, so a foreign board
+	// name can never be mistaken for one.
+	if _, ok := glModelMap[board]; ok {
+		return board
+	}
+	if i := strings.LastIndex(board, "_"); i >= 0 {
+		if model := strings.TrimSpace(board[i+1:]); model != "" {
+			if _, ok := glModelMap[model]; ok {
+				return model
 			}
 		}
 	}
-	if _, ok := glModelMap[board]; !ok {
-		return ""
-	}
-	return board
+	return ""
 }
 
 // flashModelUnknownError is the refusal for a forced reflash when the router's
@@ -4143,15 +4325,32 @@ func configureSTA(job *Job, pclient **ssh.Client, ip, password, ssid, wifiPass, 
 	return true
 }
 
+// emptyPasswordAllowedForWiFiTest controls whether an empty SSH password may be
+// retried. This is intentionally a variable so the retry boundary is testable
+// without SSH: only passwordVerdict(not_required) authorizes it.
+var emptyPasswordAllowedForWiFiTest = func(ip string) bool {
+	return passwordVerdict(ip, "") == "not_required"
+}
+
+// sshConnectForWiFiTest is an alias solely so the blank-retry boundary can be
+// exercised in unit tests without opening a connection.
+var sshConnectForWiFiTest = sshConnect
+
 // testSTAConfig applies the STA settings for ssid/wifiPass, waits for the
 // wwan interface to come up, then ALWAYS restores the pre-change wireless
 // config. Used by /api/wifi-test so a wrong SSID/password surfaces on the form
 // before a deploy spends time flashing/installing. Returns (ok, message).
 func testSTAConfig(ip, password, ssid, wifiPass, band string) (bool, string) {
 	b := normalizeBand(band)
-	client := sshConnect(ip, password)
+	client := sshConnectForWiFiTest(ip, password)
 	if client == nil && password != "" {
-		client = sshConnect(ip, "")
+		// Empty root password is only meaningful on a vanilla image. On a router
+		// with a real credential it must fail, and it can mask the actual password
+		// or host-key error with "no password was supplied". Only probe that state
+		// explicitly instead of making a blind second attempt.
+		if emptyPasswordAllowedForWiFiTest(ip) {
+			client = sshConnectForWiFiTest(ip, "")
+		}
 	}
 	if client == nil {
 		return false, sshConnectFailureMessage(ip, "cannot connect to router via SSH")
