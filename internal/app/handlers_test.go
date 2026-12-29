@@ -233,9 +233,6 @@ func TestMainFunctionStructure(t *testing.T) {
 	if lnAddrRe == nil {
 		t.Error("lnAddrRe should be compiled")
 	}
-	if lnurlRe == nil {
-		t.Error("lnurlRe should be compiled")
-	}
 }
 
 func TestJobStructFields(t *testing.T) {

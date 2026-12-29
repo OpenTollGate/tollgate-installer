@@ -529,6 +529,15 @@ func shellQuoteSingle(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
+// ownerIdentityJqCmd only writes the operator's payout setting; identity
+// generation and payout processing remain the backend's responsibility.
+func ownerIdentityJqCmd(lightningAddress string) string {
+	return "jq --arg la " + shellQuoteSingle(lightningAddress) + " " +
+		"'if any(.public_identities[]?; .name == \"owner\") then (.public_identities[] | select(.name == \"owner\") | .lightning_address) = $la else .public_identities += [{name:\"owner\", pubkey:\"not currently used\", lightning_address:$la}] end' " +
+		"/etc/tollgate/identities.json > /tmp/ident.tmp 2>&1 && " +
+		"mv /tmp/ident.tmp /etc/tollgate/identities.json && echo 'identities updated' || echo 'no identities'"
+}
+
 // configJqFilter returns the jq filter used by deploy step 7 to merge
 // margin, profit_share and mints into /etc/tollgate/config.json.
 //
@@ -2067,10 +2076,7 @@ if [ -f "$D/logo192.png" ]; then echo "OK:$n"; else echo "OK_NO_ICON:$n"; fi`)
 	// backend defaults deliberately omit an owner placeholder, so create the
 	// identity when it does not exist rather than treating a fresh install as
 	// configured. This stays compatible with older images that still contain it.
-	lnCmd := "jq --arg la '" + req.LNURL + "' " +
-		"'if any(.public_identities[]?; .name == \"owner\") then (.public_identities[] | select(.name == \"owner\") | .lightning_address) = $la else .public_identities += [{name:\"owner\", pubkey:\"not currently used\", lightning_address:$la}] end' " +
-		"/etc/tollgate/identities.json > /tmp/ident.tmp 2>&1 && " +
-		"mv /tmp/ident.tmp /etc/tollgate/identities.json && echo 'identities updated' || echo 'no identities'"
+	lnCmd := ownerIdentityJqCmd(req.LNURL)
 	lnOut := sshRun(client, lnCmd)
 
 	// 8b: Write margin + profit_share to config.json.
