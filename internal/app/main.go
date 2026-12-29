@@ -28,10 +28,6 @@ import (
 
 var (
 	lnAddrRe = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
-	// lnurlRe matches a raw LNURL: the "lnurl1" bech32 separator followed by
-	// at least 6 lowercase bech32 data characters (covers the 6-char checksum).
-	// Real LNURLs are far longer; this is a lenient plausibility gate.
-	lnurlRe = regexp.MustCompile(`^lnurl1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{6,}$`)
 
 	// Wireless-inventory parsers (see discoverWifiDevices). Each is anchored to
 	// the exact line shape the tool prints, so a refusal cannot be mistaken for
@@ -55,16 +51,15 @@ var (
 )
 
 // validLightningAddress reports whether s is a plausible Lightning payout
-// target. Two forms are accepted:
-//  1. Lightning address — email-shaped: localpart@domain.tld
-//  2. Raw LNURL — bech32-encoded: lnurl1<data>
+// target: an email-shaped Lightning address (localpart@domain.tld).
+// Raw LNURLs are not supported by the backend payout resolver.
 //
 // The Lightning target is a required MVP field — payouts route here, so an
 // empty/invalid value would silently send payments nowhere. The check is
 // intentionally lenient; actual resolution happens at payout time on the router.
 func validLightningAddress(s string) bool {
 	s = strings.TrimSpace(s)
-	return lnAddrRe.MatchString(s) || lnurlRe.MatchString(s)
+	return lnAddrRe.MatchString(s)
 }
 
 var (
@@ -1534,7 +1529,7 @@ type deployRequest struct {
 	SSID                string `json:"ssid"`     // for sta mode
 	WifiPass            string `json:"wifiPass"` // for sta mode
 	Band                string `json:"band"`     // sta mode: scan-derived band of SSID ("2.4"/"5"/"6")
-	LNURL               string `json:"lnurl"`    // Lightning address or raw LNURL
+	LNURL               string `json:"lnurl"`    // Lightning address (legacy JSON field name retained)
 	DevSplit            *int   `json:"devSplit"` // advanced: % to dev fund (0-50); nil => defaultDevSplit
 	Margin              *int   `json:"margin"`   // advanced: operator markup % (0-100); nil => defaultMargin
 	Mint                string `json:"mint"`     // advanced: preferred Cashu mint URL

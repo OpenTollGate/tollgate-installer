@@ -10,9 +10,9 @@ func TestValidLightningAddress(t *testing.T) {
 		"bob@sub.domain.co":         true,
 		"node1@42.42.42.42.xdd":     true,
 		"  padded@wallet.app  ":     true, // surrounding whitespace trimmed
-		// valid — raw LNURL (bech32-encoded, lowercase data after lnurl1 separator)
-		"lnurl1dp68gurn8ghj7um5wfnz7rrfh":         true,
-		"lnurl1dp68gurn8ghj7um5wfnz7um5wfnz7rrfh": true,
+		// Raw LNURLs must be rejected: the backend only resolves Lightning addresses.
+		"lnurl1dp68gurn8ghj7um5wfnz7rrfh":         false,
+		"lnurl1dp68gurn8ghj7um5wfnz7um5wfnz7rrfh": false,
 		// invalid — required field, must be rejected
 		"":                     false, // empty (the MVP-required gate)
 		"   ":                  false, // whitespace only

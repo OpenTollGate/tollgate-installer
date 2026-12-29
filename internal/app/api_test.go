@@ -7,6 +7,7 @@ import (
 	"go/token"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -88,9 +89,9 @@ func TestDeployRequestValidation(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name:    "valid lnurl",
+			name:    "unsupported raw lnurl",
 			req:     deployRequest{IP: "192.168.1.1", Password: "password", LNURL: "lnurl1dp68gurn8ghj7um5wfnz7rrfh"},
-			wantErr: false,
+			wantErr: true,
 		},
 	}
 
@@ -113,6 +114,16 @@ func TestDeployRequestValidation(t *testing.T) {
 				t.Errorf("%s: validLightningAddress returned true, want false for invalid input", tt.name)
 			}
 		})
+	}
+}
+
+// Reject unsupported payout targets before starting a job or connecting to SSH.
+func TestDeployRejectsRawLNURL(t *testing.T) {
+	req := httptest.NewRequest("POST", "/api/deploy", strings.NewReader(`{"ip":"192.0.2.1","lnurl":"lnurl1dp68gurn8ghj7um5wfnz7rrfh"}`))
+	w := httptest.NewRecorder()
+	handleDeploy(w, req)
+	if w.Code != 400 || !strings.Contains(w.Body.String(), "a valid Lightning address is required") {
+		t.Fatalf("unsupported raw LNURL: status %d, body %s", w.Code, w.Body.String())
 	}
 }
 

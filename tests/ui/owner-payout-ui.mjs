@@ -49,7 +49,10 @@ try {
     await page.locator('#lnurl').fill('not-an-address');
     assert.equal(await warning.isVisible(), true);
     assert.equal(await page.locator('#deploy-btn').isDisabled(), true);
-    for (const address of ['owner@wallet.app', 'lnurl1dp68gurn8ghj7um5wfnz7rrfh']) {
+    await page.locator('#lnurl').fill('lnurl1dp68gurn8ghj7um5wfnz7rrfh');
+    assert.equal(await warning.isVisible(), true);
+    assert.equal(await page.locator('#deploy-btn').isDisabled(), true);
+    for (const address of ['owner@wallet.app']) {
       await page.locator('#lnurl').fill(address);
       assert.equal(await warning.isVisible(), false);
       assert.equal(await page.locator('#deploy-btn').isDisabled(), false);
@@ -61,7 +64,7 @@ try {
     if (locale === 'ar') assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
     await page.screenshot({ path: path.join(out, `${locale}-${width}.png`), fullPage: true });
     assert.deepEqual(errors, []);
-    console.log(`PASS ${locale} ${width}px: localized warning, required gate, Lightning/LNURL, no overflow or JS errors`);
+    console.log(`PASS ${locale} ${width}px: localized warning, required gate, Lightning accepted/raw LNURL rejected, no overflow or JS errors`);
     await context.close();
   }
 } finally {

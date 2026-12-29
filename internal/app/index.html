@@ -424,9 +424,9 @@
     </div>
     <div class="field">
       <label for="lnurl"><span data-i18n="lnurl.label">Lightning address</span> <span class="req">*</span></label>
-      <div class="hint-action" id="owner-payout-warning" role="alert" data-i18n="lnurl.ownerWarning">Owner payout address missing. Enter your Lightning address or LNURL to receive the owner's share of revenue. Deployment requires this address.</div>
-      <input type="text" id="lnurl" aria-required="true" aria-describedby="owner-payout-warning" data-i18n-placeholder="lnurl.placeholder" placeholder="you@wallet.app  or  lnurl1..." oninput="checkReady()">
-      <div class="hint" data-i18n="lnurl.hint">Lightning address (you@wallet.app) or raw LNURL (lnurl1...). Required.</div>
+      <div class="hint-action" id="owner-payout-warning" role="alert" data-i18n="lnurl.ownerWarning">Owner payout address missing. Enter your Lightning address to receive the owner's share of revenue. Deployment requires this address.</div>
+      <input type="text" id="lnurl" aria-required="true" aria-describedby="owner-payout-warning" data-i18n-placeholder="lnurl.placeholder" placeholder="you@wallet.app" oninput="checkReady()">
+      <div class="hint" data-i18n="lnurl.hint">Lightning address (you@wallet.app). Required. Raw LNURLs are not supported.</div>
     </div>
 
     <details class="advanced">
@@ -1803,9 +1803,8 @@ function scanAgain() {
 
 function validLightning(ln) {
   ln = ln.trim();
-  // Accept either an email-shaped Lightning address OR a raw bech32 LNURL.
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ln)
-      || /^lnurl1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{6,}$/.test(ln);
+  // Match the backend's Lightning-address payout resolver; raw LNURLs are unsupported.
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ln);
 }
 
 function checkReady() {
