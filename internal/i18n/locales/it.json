@@ -124,6 +124,7 @@
   "lnurl.label": "Indirizzo Lightning",
   "lnurl.placeholder": "tu@wallet.app  oppure  lnurl1...",
   "lnurl.hint": "Indirizzo Lightning (tu@wallet.app) o LNURL grezzo (lnurl1...). Obbligatorio.",
+  "lnurl.ownerWarning": "Manca l'indirizzo di pagamento del proprietario. Inserisci il tuo indirizzo Lightning o LNURL per ricevere la quota dei ricavi del proprietario. Questo indirizzo è obbligatorio per l'installazione.",
   "advanced.summary": "Impostazioni avanzate (facoltativo)",
   "advanced.adminLabel": "Password amministratore del router (facoltativo)",
   "advanced.adminPlaceholder": "Lascia vuoto per il valore predefinito: TollGate",

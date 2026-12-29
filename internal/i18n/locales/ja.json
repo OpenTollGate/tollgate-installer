@@ -124,6 +124,7 @@
   "lnurl.label": "Lightning アドレス",
   "lnurl.placeholder": "you@wallet.app  または  lnurl1...",
   "lnurl.hint": "Lightning アドレス（you@wallet.app）または生の LNURL（lnurl1...）。必須。",
+  "lnurl.ownerWarning": "所有者の支払先アドレスが未入力です。所有者の収益分配を受け取るには、Lightning アドレスまたは LNURL を入力してください。デプロイにはこのアドレスが必要です。",
   "advanced.summary": "詳細設定（任意）",
   "advanced.adminLabel": "ルーターの管理者パスワード（任意）",
   "advanced.adminPlaceholder": "空欄で既定値: TollGate",

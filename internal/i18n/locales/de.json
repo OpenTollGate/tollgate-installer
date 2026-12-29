@@ -124,6 +124,7 @@
   "lnurl.label": "Lightning-Adresse",
   "lnurl.placeholder": "du@wallet.app  oder  lnurl1...",
   "lnurl.hint": "Lightning-Adresse (du@wallet.app) oder rohe LNURL (lnurl1...). Erforderlich.",
+  "lnurl.ownerWarning": "Auszahlungsadresse des Eigentümers fehlt. Gib deine Lightning-Adresse oder LNURL ein, um den Eigentümeranteil der Einnahmen zu erhalten. Diese Adresse ist für die Bereitstellung erforderlich.",
   "advanced.summary": "Erweiterte Einstellungen (optional)",
   "advanced.adminLabel": "Router-Admin-Passwort (optional)",
   "advanced.adminPlaceholder": "Leer lassen für den Standard: TollGate",
